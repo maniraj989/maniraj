@@ -4,8 +4,8 @@ import { useEffect, useRef, useCallback, forwardRef, useImperativeHandle } from 
 import { DayContribution, WeekContributions } from "@/lib/github";
 import { useTheme } from "./ThemeContext";
 
-export const DEFAULT_YAW = -0.52;
-export const DEFAULT_PITCH = 0.52;
+export const DEFAULT_YAW = -0.24;
+export const DEFAULT_PITCH = 0.44;
 export const DEFAULT_ZOOM = 1.0;
 
 const MIN_PITCH = 0.32;
@@ -226,26 +226,26 @@ const ContributionGraph3D = forwardRef<
 
       const halfW = (numWeeks - 1) / 2;
       const halfD = (numDays - 1) / 2;
-      const platPad = 0.9;
+      const platPad = 0.75;
       const worldHalfX = halfW + platPad;
       const worldHalfZ = halfD + platPad;
-      const maxBarUnits = 6.2;
-      const platBotUnits = 0.45;
+      const maxBarUnits = 4.6;
+      const platBotUnits = 0.4;
 
-      // Auto-calculate camera framing from actual rotated bounds so graph fills ~85% width without clipping
+      // Auto-calculate camera framing from actual rotated bounds so graph fills ~88-92% width without clipping
       const projHalfW = worldHalfX * Math.abs(cosY) + worldHalfZ * Math.abs(sinY);
       const projBaseH = (worldHalfX * Math.abs(sinY) + worldHalfZ * Math.abs(cosY)) * sinP;
       const projTopH = projBaseH + maxBarUnits * cosP;
       const projBotH = projBaseH + platBotUnits * cosP;
 
-      const scaleToFitX = (width * 0.88) / Math.max(1, 2 * projHalfW);
-      const scaleToFitY = (height * 0.88) / Math.max(1, projTopH + projBotH);
+      const scaleToFitX = (width * 0.92) / Math.max(1, 2 * projHalfW);
+      const scaleToFitY = (height * 0.92) / Math.max(1, projTopH + projBotH);
       const step = Math.min(scaleToFitX, scaleToFitY) * zoom;
 
-      const halfCol = step * 0.38;
+      const halfCol = step * 0.4;
       const maxBarH = step * maxBarUnits;
 
-      // Vertically center the full 3D bounding box (top of tallest bars to bottom of platform)
+      // Vertically center the full 3D bounding box
       const centerX = width * 0.5;
       const centerY = height * 0.5 + ((projTopH - projBotH) * step) * 0.5;
 
@@ -729,7 +729,7 @@ const ContributionGraph3D = forwardRef<
   return (
     <div
       ref={containerRef}
-      className="relative w-full h-[250px] sm:h-[300px] lg:h-[340px] overflow-hidden"
+      className="relative w-full h-[230px] sm:h-[280px] lg:h-[320px] overflow-hidden"
     >
       <canvas
         ref={canvasRef}

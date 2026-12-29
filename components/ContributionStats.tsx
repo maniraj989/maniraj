@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { BookOpen, Calendar, Flame, GitCommit } from "lucide-react";
 import { ContributionMetrics, GitHubStats } from "@/lib/github";
 
 function useCountUp(target: number | null, active: boolean, duration = 700): number | null {
@@ -66,63 +65,44 @@ export default function ContributionStats({
   const animatedActiveDays = useCountUp(metrics ? metrics.activeDays : null, canAnimate);
   const animatedLongestStreak = useCountUp(metrics ? metrics.longestStreak : null, canAnimate);
 
+  const items = [
+    {
+      label: "Total contributions",
+      value: isLoading ? "—" : animatedTotal !== null ? String(animatedTotal) : "N/A",
+    },
+    {
+      label: "Public repositories",
+      value: isLoading ? "—" : animatedRepos !== null ? String(animatedRepos) : "N/A",
+    },
+    {
+      label: "Active days",
+      value: isLoading ? "—" : animatedActiveDays !== null ? String(animatedActiveDays) : "N/A",
+    },
+    {
+      label: "Longest streak",
+      value: isLoading
+        ? "—"
+        : animatedLongestStreak !== null
+        ? `${animatedLongestStreak}d`
+        : "N/A",
+    },
+  ];
+
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-4">
-      <div className="px-4 py-3.5 lg:h-[96px] rounded-xl bg-theme-surface border border-theme-border shadow-xs flex items-center gap-3">
-        <div className="w-9 h-9 rounded-lg bg-theme-elevated border border-theme-border flex items-center justify-center shrink-0">
-          <GitCommit className="w-4 h-4 text-[var(--accent-color)]" aria-hidden="true" />
-        </div>
-        <div className="min-w-0">
-          <div className="text-xl sm:text-2xl font-mono font-bold text-theme-text tracking-tight tabular-nums leading-none">
-            {isLoading ? "—" : animatedTotal !== null ? animatedTotal : "N/A"}
+    <div className="grid grid-cols-2 sm:grid-cols-4 gap-y-3 pb-4 mb-3 border-b border-theme-border sm:divide-x divide-theme-border">
+      {items.map((item, idx) => (
+        <div
+          key={item.label}
+          className={`${idx > 0 ? "sm:pl-5" : ""} ${idx < 3 ? "sm:pr-4" : ""}`}
+        >
+          <div className="text-2xl sm:text-[26px] font-mono font-bold text-theme-text tracking-tight tabular-nums leading-none">
+            {item.value}
           </div>
-          <div className="text-xs text-theme-secondary truncate mt-1.5">
-            Total contributions
-          </div>
-        </div>
-      </div>
-
-      <div className="px-4 py-3.5 lg:h-[96px] rounded-xl bg-theme-surface border border-theme-border shadow-xs flex items-center gap-3">
-        <div className="w-9 h-9 rounded-lg bg-theme-elevated border border-theme-border flex items-center justify-center shrink-0">
-          <BookOpen className="w-4 h-4 text-theme-text" aria-hidden="true" />
-        </div>
-        <div className="min-w-0">
-          <div className="text-xl sm:text-2xl font-mono font-bold text-theme-text tracking-tight tabular-nums leading-none">
-            {isLoading ? "—" : animatedRepos !== null ? animatedRepos : "N/A"}
-          </div>
-          <div className="text-xs text-theme-secondary truncate mt-1.5">
-            Public repositories
+          <div className="text-xs text-theme-secondary mt-1">
+            {item.label}
           </div>
         </div>
-      </div>
-
-      <div className="px-4 py-3.5 lg:h-[96px] rounded-xl bg-theme-surface border border-theme-border shadow-xs flex items-center gap-3">
-        <div className="w-9 h-9 rounded-lg bg-theme-elevated border border-theme-border flex items-center justify-center shrink-0">
-          <Calendar className="w-4 h-4 text-emerald-500" aria-hidden="true" />
-        </div>
-        <div className="min-w-0">
-          <div className="text-xl sm:text-2xl font-mono font-bold text-theme-text tracking-tight tabular-nums leading-none">
-            {isLoading ? "—" : animatedActiveDays !== null ? animatedActiveDays : "N/A"}
-          </div>
-          <div className="text-xs text-theme-secondary truncate mt-1.5">
-            Active days
-          </div>
-        </div>
-      </div>
-
-      <div className="px-4 py-3.5 lg:h-[96px] rounded-xl bg-theme-surface border border-theme-border shadow-xs flex items-center gap-3">
-        <div className="w-9 h-9 rounded-lg bg-theme-elevated border border-theme-border flex items-center justify-center shrink-0">
-          <Flame className="w-4 h-4 text-[var(--accent-color)]" aria-hidden="true" />
-        </div>
-        <div className="min-w-0">
-          <div className="text-xl sm:text-2xl font-mono font-bold text-theme-text tracking-tight tabular-nums leading-none">
-            {isLoading ? "—" : animatedLongestStreak !== null ? `${animatedLongestStreak}d` : "N/A"}
-          </div>
-          <div className="text-xs text-theme-secondary truncate mt-1.5">
-            Longest streak
-          </div>
-        </div>
-      </div>
+      ))}
     </div>
   );
 }

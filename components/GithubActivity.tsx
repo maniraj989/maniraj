@@ -12,7 +12,6 @@ import {
   WeekContributions,
 } from "@/lib/github";
 import SectionReveal from "./SectionReveal";
-import ContributionStats from "./ContributionStats";
 import GithubContributionGraph from "./GithubContributionGraph";
 
 export default function GithubActivity() {
@@ -93,15 +92,15 @@ export default function GithubActivity() {
   }, []);
 
   return (
-    <section ref={sectionRef} id="github" className="py-16 md:py-20 bg-theme-alt border-b border-theme-border">
+    <section ref={sectionRef} id="github" className="py-14 md:py-16 bg-theme-alt border-b border-theme-border">
       <SectionReveal className="max-w-editorial mx-auto px-4 sm:px-8">
-        {/* Section Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-7 pb-4 border-b border-theme-border">
+        {/* Compact Section Header */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-5 pb-3 border-b border-theme-border">
           <div>
-            <p className="text-xs font-mono font-medium tracking-[0.18em] uppercase text-[var(--accent-color)] mb-1.5">
+            <p className="text-xs font-mono font-medium tracking-[0.18em] uppercase text-[var(--accent-color)] mb-1">
               Open Source
             </p>
-            <h2 className="font-editorial-serif text-[clamp(2.25rem,4.2vw,3.5rem)] font-normal tracking-tight text-theme-text leading-[1.05]">
+            <h2 className="font-editorial-serif text-[clamp(2.1rem,3.8vw,3.1rem)] font-normal tracking-tight text-theme-text leading-[1.05]">
               GitHub Activity
             </h2>
           </div>
@@ -110,52 +109,25 @@ export default function GithubActivity() {
             href={stats?.profileUrl || "https://github.com/maniraj989"}
             target="_blank"
             rel="noopener noreferrer"
-            className="link-underline inline-flex items-center gap-1.5 min-h-[36px] text-sm font-medium text-theme-secondary hover:text-theme-text transition-colors shrink-0"
+            className="link-underline inline-flex items-center gap-1.5 min-h-[34px] text-sm font-medium text-theme-secondary hover:text-theme-text transition-colors shrink-0"
           >
             <span>github.com/maniraj989</span>
             <ArrowUpRight className="w-4 h-4" />
           </a>
         </div>
 
-        {/* Compact Primary Statistics */}
-        <ContributionStats
+        {/* Unified Visualization Card */}
+        <GithubContributionGraph
+          weeks={weeks}
+          monthLabels={monthLabels}
           metrics={metrics}
           userStats={stats}
           totalContributions={totalContributions}
           isLoading={isLoading}
           hasError={hasError}
+          isCached={isCached}
           isInView={isInView}
         />
-
-        {/* Single Primary Visualization Container */}
-        {isLoading ? (
-          <div className="p-6 rounded-xl bg-theme-surface border border-theme-border shadow-sm text-center text-sm text-theme-secondary" role="status">
-            Loading GitHub contribution history...
-          </div>
-        ) : hasError ? (
-          <div className="p-6 rounded-xl bg-theme-surface border border-theme-border shadow-sm text-center space-y-2">
-            <p className="text-sm text-theme-secondary">
-              Unable to load GitHub contribution data right now.
-            </p>
-            <a
-              href="https://github.com/maniraj989"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-color)] hover:underline"
-            >
-              <span>View activity directly on GitHub</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </a>
-          </div>
-        ) : (
-          <GithubContributionGraph
-            weeks={weeks}
-            monthLabels={monthLabels}
-            metrics={metrics}
-            isCached={isCached}
-            isInView={isInView}
-          />
-        )}
       </SectionReveal>
     </section>
   );

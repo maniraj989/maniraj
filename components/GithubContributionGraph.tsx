@@ -2,7 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Pause, Play, RotateCcw, ZoomIn, ZoomOut } from "lucide-react";
-import { ContributionMetrics, DayContribution, MonthLabel, WeekContributions } from "@/lib/github";
+import {
+  ContributionMetrics,
+  DayContribution,
+  GitHubStats,
+  MonthLabel,
+  WeekContributions,
+} from "@/lib/github";
+import ContributionStats from "./ContributionStats";
 import ContributionGraph2D from "./ContributionGraph2D";
 import ContributionGraph3D, { ContributionGraph3DHandle } from "./ContributionGraph3D";
 
@@ -34,12 +41,20 @@ export default function GithubContributionGraph({
   weeks,
   monthLabels,
   metrics,
+  userStats,
+  totalContributions,
+  isLoading,
+  hasError,
   isCached,
   isInView,
 }: {
   weeks: WeekContributions[];
   monthLabels: MonthLabel[];
   metrics: ContributionMetrics | null;
+  userStats: GitHubStats | null;
+  totalContributions: number | null;
+  isLoading: boolean;
+  hasError: boolean;
   isCached: boolean;
   isInView: boolean;
 }) {
@@ -79,10 +94,20 @@ export default function GithubContributionGraph({
   };
 
   return (
-    <div className="p-5 sm:p-6 rounded-xl bg-theme-surface border border-theme-border shadow-sm">
-      {/* Single Compact Toolbar */}
-      <div className="mb-3 pb-3 border-b border-theme-border flex flex-wrap items-center justify-between gap-3">
-        <div className="min-h-[24px] flex items-center text-xs">
+    <div className="p-4 sm:p-5 rounded-xl bg-theme-surface border border-theme-border shadow-sm">
+      {/* Primary Statistics Row */}
+      <ContributionStats
+        metrics={metrics}
+        userStats={userStats}
+        totalContributions={totalContributions}
+        isLoading={isLoading}
+        hasError={hasError}
+        isInView={isInView}
+      />
+
+      {/* Compact Control Toolbar */}
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2.5">
+        <div className="min-h-[22px] flex items-center text-xs">
           {inspectedDay ? (
             <div className="flex flex-wrap items-center gap-2 text-theme-text">
               <span className="font-mono font-semibold">
@@ -96,21 +121,19 @@ export default function GithubContributionGraph({
             </div>
           ) : (
             <span className="font-mono text-[11px] text-theme-muted">
-              {graphMode === "3d"
-                ? "Drag to rotate · Hover or tap columns"
-                : "Hover or focus cells to inspect"}
+              {graphMode === "3d" ? "Drag to rotate" : "Hover or focus cells"}
             </span>
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {graphMode === "3d" && (
-            <div className="flex items-center gap-1">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {graphMode === "3d" && !isLoading && !hasError && (
+            <>
               {!prefersReducedMotion && (
                 <button
                   type="button"
                   onClick={() => setIsPaused((prev) => !prev)}
-                  className="inline-flex items-center justify-center w-8 h-8 rounded border border-theme-border bg-theme-elevated text-theme-secondary hover:text-theme-text hover:border-theme-borderStrong transition-colors"
+                  className="inline-flex items-center justify-center w-7 h-7 rounded border border-theme-border bg-theme-elevated text-theme-secondary hover:text-theme-text hover:border-theme-borderStrong transition-colors"
                   aria-label={isPaused ? "Resume 3D rotation" : "Pause 3D rotation"}
                   aria-pressed={isPaused}
                   title={isPaused ? "Resume rotation" : "Pause rotation"}
@@ -121,7 +144,7 @@ export default function GithubContributionGraph({
               <button
                 type="button"
                 onClick={() => graph3DRef.current?.zoomOut()}
-                className="inline-flex items-center justify-center w-8 h-8 rounded border border-theme-border bg-theme-elevated text-theme-secondary hover:text-theme-text hover:border-theme-borderStrong transition-colors"
+                className="inline-flex items-center justify-center w-7 h-7 rounded border border-theme-border bg-theme-elevated text-theme-secondary hover:text-theme-text hover:border-theme-borderStrong transition-colors"
                 aria-label="Zoom out 3D graph"
                 title="Zoom out"
               >
@@ -130,7 +153,7 @@ export default function GithubContributionGraph({
               <button
                 type="button"
                 onClick={() => graph3DRef.current?.zoomIn()}
-                className="inline-flex items-center justify-center w-8 h-8 rounded border border-theme-border bg-theme-elevated text-theme-secondary hover:text-theme-text hover:border-theme-borderStrong transition-colors"
+                className="inline-flex items-center justify-center w-7 h-7 rounded border border-theme-border bg-theme-elevated text-theme-secondary hover:text-theme-text hover:border-theme-borderStrong transition-colors"
                 aria-label="Zoom in 3D graph"
                 title="Zoom in"
               >
@@ -139,27 +162,26 @@ export default function GithubContributionGraph({
               <button
                 type="button"
                 onClick={() => graph3DRef.current?.resetView()}
-                className="inline-flex items-center gap-1 px-2.5 h-8 rounded border border-theme-border bg-theme-elevated text-theme-secondary hover:text-theme-text hover:border-theme-borderStrong transition-colors"
+                className="inline-flex items-center justify-center w-7 h-7 rounded border border-theme-border bg-theme-elevated text-theme-secondary hover:text-theme-text hover:border-theme-borderStrong transition-colors"
                 aria-label="Reset 3D camera view"
-                title="Reset view"
+                title="Reset camera"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
-                <span className="text-[11px] font-medium">Reset</span>
               </button>
-            </div>
+            </>
           )}
 
-          {/* 2D | 3D Segmented Control */}
+          {/* 2D | 3D Switcher */}
           <div
             role="group"
             aria-label="Contribution graph mode"
-            className="inline-flex items-center p-0.5 rounded-md bg-theme-elevated border border-theme-border"
+            className="inline-flex items-center p-0.5 rounded-md bg-theme-elevated border border-theme-border ml-1"
           >
             <button
               type="button"
               onClick={() => handleModeChange("2d")}
               aria-pressed={graphMode === "2d"}
-              className={`px-2.5 h-7 rounded text-xs font-mono font-medium transition-colors duration-150 ${
+              className={`px-2.5 h-6 rounded text-[11px] font-mono font-medium transition-colors duration-150 ${
                 graphMode === "2d"
                   ? "bg-[var(--accent-color)] text-white shadow-xs"
                   : "text-theme-secondary hover:text-theme-text"
@@ -171,7 +193,7 @@ export default function GithubContributionGraph({
               type="button"
               onClick={() => handleModeChange("3d")}
               aria-pressed={graphMode === "3d"}
-              className={`px-2.5 h-7 rounded text-xs font-mono font-medium transition-colors duration-150 ${
+              className={`px-2.5 h-6 rounded text-[11px] font-mono font-medium transition-colors duration-150 ${
                 graphMode === "3d"
                   ? "bg-[var(--accent-color)] text-white shadow-xs"
                   : "text-theme-secondary hover:text-theme-text"
@@ -183,29 +205,39 @@ export default function GithubContributionGraph({
         </div>
       </div>
 
-      {/* Active Graph View */}
-      <div key={graphMode} className="tab-fade-slide">
-        {graphMode === "2d" ? (
-          <ContributionGraph2D
-            weeks={weeks}
-            monthLabels={monthLabels}
-            selectedDay={inspectedDay}
-            onSelectDay={setInspectedDay}
-          />
-        ) : (
-          <ContributionGraph3D
-            ref={graph3DRef}
-            weeks={weeks}
-            isInView={isInView}
-            isPaused={isPaused}
-            hoveredDay={inspectedDay}
-            onHoverDay={setInspectedDay}
-          />
-        )}
-      </div>
+      {/* Graph Canvas or Loading/Error */}
+      {isLoading ? (
+        <div className="py-16 text-center text-sm text-theme-secondary" role="status">
+          Loading GitHub contribution history...
+        </div>
+      ) : hasError ? (
+        <div className="py-14 text-center text-sm text-theme-secondary">
+          Unable to load GitHub contribution data right now.
+        </div>
+      ) : (
+        <div key={graphMode} className="tab-fade-slide">
+          {graphMode === "2d" ? (
+            <ContributionGraph2D
+              weeks={weeks}
+              monthLabels={monthLabels}
+              selectedDay={inspectedDay}
+              onSelectDay={setInspectedDay}
+            />
+          ) : (
+            <ContributionGraph3D
+              ref={graph3DRef}
+              weeks={weeks}
+              isInView={isInView}
+              isPaused={isPaused}
+              hoveredDay={inspectedDay}
+              onHoverDay={setInspectedDay}
+            />
+          )}
+        </div>
+      )}
 
-      {/* Compact Footer with Secondary Metrics, Date Range & Legend */}
-      <div className="mt-3 pt-3 border-t border-theme-border flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-[11px] text-theme-secondary">
+      {/* Compact Footer with Secondary Metrics & Legend */}
+      <div className="mt-2 pt-3 border-t border-theme-border flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-[11px] text-theme-secondary">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           {metrics && (
             <>
