@@ -38,6 +38,7 @@ const SPHERE_POINTS = buildFibonacciSphere(toolsData.length);
 export default function TechnologyOrbit() {
   const [isPaused, setIsPaused] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
+  const [isInView, setIsInView] = useState(false);
   const [hoveredItem, setHoveredItem] = useState<TechItem | null>(null);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
 
@@ -164,10 +165,13 @@ export default function TechnologyOrbit() {
       observer = new IntersectionObserver(
         ([entry]) => {
           isInViewRef.current = entry.isIntersecting;
+          setIsInView(entry.isIntersecting);
         },
-        { threshold: 0.08 }
+        { threshold: 0.05 }
       );
       observer.observe(el);
+    } else {
+      setIsInView(true);
     }
 
     const handleVisibility = () => {
@@ -182,9 +186,10 @@ export default function TechnologyOrbit() {
     };
   }, []);
 
-  // Continuous requestAnimationFrame rotation & momentum loop
+  // Continuous requestAnimationFrame rotation & momentum loop (only active when in view)
   useEffect(() => {
     projectPoints();
+    if (!isInView) return;
 
     let rafId: number;
     let lastTime = performance.now();
@@ -240,7 +245,7 @@ export default function TechnologyOrbit() {
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [projectPoints]);
+  }, [isInView, projectPoints]);
 
   // Pointer Events for mouse & touch dragging
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {

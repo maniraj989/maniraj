@@ -326,7 +326,7 @@ export default function Contact() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="group w-full inline-flex items-center justify-center gap-2 px-5 h-[48px] rounded-[8px] text-sm font-semibold bg-[var(--accent-color)] hover:bg-[var(--accent-hover)] text-white shadow-xs transition-all duration-150 active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="group w-full inline-flex items-center justify-center gap-2 px-5 h-[48px] rounded-[8px] text-sm font-semibold bg-[var(--accent-color)] hover:bg-[var(--accent-hover)] text-[#0C0D10] shadow-xs transition-all duration-150 active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <span>{isSubmitting ? "Sending..." : "Send message"}</span>
                   <ArrowRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5" />

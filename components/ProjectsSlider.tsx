@@ -48,6 +48,7 @@ export default function ProjectsSlider() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
+  const [isInView, setIsInView] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [previewProject, setPreviewProject] = useState<Project | null>(null);
 
@@ -194,10 +195,13 @@ export default function ProjectsSlider() {
       observer = new IntersectionObserver(
         ([entry]) => {
           isInViewRef.current = entry.isIntersecting;
+          setIsInView(entry.isIntersecting);
         },
-        { threshold: 0.08 }
+        { threshold: 0.05 }
       );
       observer.observe(el);
+    } else {
+      setIsInView(true);
     }
 
     const handleVisibility = () => {
@@ -212,11 +216,12 @@ export default function ProjectsSlider() {
     };
   }, []);
 
-  // Continuous requestAnimationFrame loop
+  // Continuous requestAnimationFrame loop (only active when section is in view)
   useEffect(() => {
     if (viewMode !== "gallery") return;
 
     updateCardsLayout();
+    if (!isInView) return;
 
     let rafId: number;
     let lastTime = performance.now();
@@ -263,7 +268,7 @@ export default function ProjectsSlider() {
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [viewMode, updateCardsLayout]);
+  }, [viewMode, isInView, updateCardsLayout]);
 
   const rotateToProject = useCallback(
     (index: number) => {
@@ -604,7 +609,7 @@ export default function ProjectsSlider() {
 
               {/* Slide Dots & Drag Hint */}
               <div className="mt-6 flex items-center justify-between gap-4">
-                <div className="flex items-center gap-2" role="tablist" aria-label="Select project">
+                <div className="flex items-center gap-0.5" role="tablist" aria-label="Select project">
                   {projectsData.map((project, idx) => {
                     const isActive = activeIndex === idx;
                     return (
@@ -615,11 +620,15 @@ export default function ProjectsSlider() {
                         aria-selected={isActive}
                         aria-label={`Rotate to ${project.title}`}
                         onClick={() => rotateToProject(idx)}
-                        className={`h-1.5 rounded-sm transition-all duration-300 ${isActive
-                            ? "w-8 bg-[var(--accent-color)]"
-                            : "w-3 bg-theme-borderStrong/60 hover:bg-theme-borderStrong"
-                          }`}
-                      />
+                        className="inline-flex items-center justify-center min-w-[24px] min-h-[24px] px-1 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]"
+                      >
+                        <span
+                          className={`block h-1.5 rounded-sm transition-all duration-300 ${isActive
+                              ? "w-8 bg-[var(--accent-color)]"
+                              : "w-3 bg-theme-borderStrong/60 hover:bg-theme-borderStrong"
+                            }`}
+                        />
+                      </button>
                     );
                   })}
                 </div>

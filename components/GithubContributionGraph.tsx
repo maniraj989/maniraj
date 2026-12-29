@@ -194,8 +194,8 @@ export default function GithubContributionGraph({
               type="button"
               onClick={() => handleModeChange("2d")}
               aria-pressed={graphMode === "2d"}
-              className={`px-3 sm:px-2.5 h-8 sm:h-6 rounded text-xs sm:text-[11px] font-mono font-medium transition-colors duration-150 ${graphMode === "2d"
-                  ? "bg-[var(--accent-color)] text-white shadow-xs"
+              className={`px-3 sm:px-2.5 h-8 sm:h-6 rounded text-xs sm:text-[11px] font-mono font-semibold transition-colors duration-150 ${graphMode === "2d"
+                  ? "bg-[var(--accent-color)] text-[#0C0D10] shadow-xs"
                   : "text-theme-secondary hover:text-theme-text"
                 }`}
             >
@@ -205,8 +205,8 @@ export default function GithubContributionGraph({
               type="button"
               onClick={() => handleModeChange("3d")}
               aria-pressed={graphMode === "3d"}
-              className={`px-3 sm:px-2.5 h-8 sm:h-6 rounded text-xs sm:text-[11px] font-mono font-medium transition-colors duration-150 ${graphMode === "3d"
-                  ? "bg-[var(--accent-color)] text-white shadow-xs"
+              className={`px-3 sm:px-2.5 h-8 sm:h-6 rounded text-xs sm:text-[11px] font-mono font-semibold transition-colors duration-150 ${graphMode === "3d"
+                  ? "bg-[var(--accent-color)] text-[#0C0D10] shadow-xs"
                   : "text-theme-secondary hover:text-theme-text"
                 }`}
             >

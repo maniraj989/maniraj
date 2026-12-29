@@ -91,7 +91,7 @@ export default function Hero() {
               <MagneticWrapper maxOffset={3.5}>
                 <a
                   href="#work"
-                  className="group inline-flex items-center gap-2 px-5 min-h-[44px] rounded-md text-xs sm:text-sm font-medium bg-[var(--accent-color)] hover:bg-[var(--accent-hover)] text-white shadow-xs hover:shadow-sm transition-all duration-200 active:scale-[0.98]"
+                  className="group inline-flex items-center gap-2 px-5 min-h-[44px] rounded-md text-xs sm:text-sm font-semibold bg-[var(--accent-color)] hover:bg-[var(--accent-hover)] text-[#0C0D10] shadow-xs hover:shadow-sm transition-all duration-200 active:scale-[0.98]"
                 >
                   <span>View Projects</span>
                   <ArrowDown className="w-4 h-4 transition-transform duration-200 group-hover:translate-y-0.5" />
