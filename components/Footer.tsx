@@ -41,10 +41,10 @@ export default function Footer() {
   };
 
   return (
-    <footer className="py-12 md:py-14 bg-theme-alt text-theme-text border-t border-theme-border">
-      <div className="max-w-editorial mx-auto px-4 sm:px-8">
+    <footer className="py-10 sm:py-12 md:py-14 bg-theme-alt text-theme-text border-t border-theme-border">
+      <div className="max-w-editorial mx-auto px-4 sm:px-6 md:px-8 lg:px-12">
         {/* Three-Column Desktop Footer */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-theme-border">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-10 pb-8 md:pb-10 border-b border-theme-border">
           {/* Column 1: Personal Identity */}
           <div className="md:col-span-6 space-y-4">
             <Link
@@ -100,72 +100,75 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Column 2: Explore */}
-          <div className="md:col-span-3">
-            <h3 className="text-xs font-mono font-semibold tracking-wider uppercase text-theme-muted mb-3.5">
-              Explore
-            </h3>
-            <ul className="space-y-2 text-sm">
-              {exploreLinks.map((link) => (
-                <li key={link.name}>
+          {/* Column 2 & 3: 2-Column Grid on Mobile, Separate Columns on Desktop */}
+          <div className="grid grid-cols-2 gap-6 md:contents">
+            {/* Column 2: Explore */}
+            <div className="md:col-span-3">
+              <h3 className="text-xs font-mono font-semibold tracking-wider uppercase text-theme-muted mb-3">
+                Explore
+              </h3>
+              <ul className="space-y-1.5 text-sm">
+                {exploreLinks.map((link) => (
+                  <li key={link.name}>
+                    <a
+                      href={link.href}
+                      className="link-underline inline-flex items-center min-h-[34px] text-theme-secondary hover:text-[var(--accent-color)] transition-colors duration-150"
+                    >
+                      {link.name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Column 3: Connect */}
+            <div className="md:col-span-3">
+              <h3 className="text-xs font-mono font-semibold tracking-wider uppercase text-theme-muted mb-3">
+                Connect
+              </h3>
+              <ul className="space-y-1.5 text-sm">
+                <li>
                   <a
-                    href={link.href}
-                    className="link-underline inline-block py-0.5 text-theme-secondary hover:text-[var(--accent-color)] transition-colors duration-150"
+                    href="https://github.com/maniraj989"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group link-underline inline-flex items-center gap-1.5 min-h-[34px] text-theme-secondary hover:text-[var(--accent-color)] transition-colors duration-150"
                   >
-                    {link.name}
+                    <span>GitHub profile</span>
+                    <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </a>
                 </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Column 3: Connect */}
-          <div className="md:col-span-3">
-            <h3 className="text-xs font-mono font-semibold tracking-wider uppercase text-theme-muted mb-3.5">
-              Connect
-            </h3>
-            <ul className="space-y-2 text-sm">
-              <li>
-                <a
-                  href="https://github.com/maniraj989"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group link-underline inline-flex items-center gap-1.5 py-0.5 text-theme-secondary hover:text-[var(--accent-color)] transition-colors duration-150"
-                >
-                  <span>GitHub profile</span>
-                  <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://www.linkedin.com/in/maniraj-sharmma-221b69355/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group link-underline inline-flex items-center gap-1.5 py-0.5 text-theme-secondary hover:text-[var(--accent-color)] transition-colors duration-150"
-                >
-                  <span>LinkedIn profile</span>
-                  <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/#contact"
-                  className="link-underline inline-block py-0.5 text-theme-secondary hover:text-[var(--accent-color)] transition-colors duration-150"
-                >
-                  Contact
-                </a>
-              </li>
-              <li className="pt-1.5">
-                <a
-                  href="/resume/Maniraj-Sharma-Resume.pdf"
-                  download="Maniraj-Sharma-Resume.pdf"
-                  className="inline-flex items-center gap-2 px-3.5 h-9 rounded-md bg-theme-surface border border-theme-border hover:border-[var(--accent-color)]/60 hover:text-[var(--accent-color)] text-xs font-medium text-theme-text transition-colors duration-200"
-                >
-                  <span>Download Resume</span>
-                  <Download className="w-3.5 h-3.5 text-[var(--accent-color)]" />
-                </a>
-              </li>
-            </ul>
+                <li>
+                  <a
+                    href="https://www.linkedin.com/in/maniraj-sharmma-221b69355/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group link-underline inline-flex items-center gap-1.5 min-h-[34px] text-theme-secondary hover:text-[var(--accent-color)] transition-colors duration-150"
+                  >
+                    <span>LinkedIn profile</span>
+                    <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/#contact"
+                    className="link-underline inline-flex items-center min-h-[34px] text-theme-secondary hover:text-[var(--accent-color)] transition-colors duration-150"
+                  >
+                    Contact
+                  </a>
+                </li>
+                <li className="pt-1.5">
+                  <a
+                    href="/resume/Maniraj-Sharma-Resume.pdf"
+                    download="Maniraj-Sharma-Resume.pdf"
+                    className="inline-flex items-center gap-2 px-3.5 min-h-[40px] rounded-md bg-theme-surface border border-theme-border hover:border-[var(--accent-color)]/60 hover:text-[var(--accent-color)] text-xs font-medium text-theme-text transition-colors duration-200"
+                  >
+                    <span>Download Resume</span>
+                    <Download className="w-3.5 h-3.5 text-[var(--accent-color)]" />
+                  </a>
+                </li>
+              </ul>
+            </div>
           </div>
         </div>
 
@@ -180,7 +183,7 @@ export default function Footer() {
           <button
             type="button"
             onClick={scrollToTop}
-            className="inline-flex items-center gap-1.5 px-3 h-8 rounded-md bg-theme-surface border border-theme-border hover:border-[var(--accent-color)]/60 hover:text-theme-text hover:-translate-y-0.5 text-xs font-mono text-theme-secondary transition-all duration-200"
+            className="inline-flex items-center gap-1.5 px-3 min-h-[40px] rounded-md bg-theme-surface border border-theme-border hover:border-[var(--accent-color)]/60 hover:text-theme-text hover:-translate-y-0.5 text-xs font-mono text-theme-secondary transition-all duration-200"
             aria-label="Back to top"
           >
             <span>Back to top</span>

@@ -118,8 +118,13 @@ export default function TechnologyOrbit() {
     if (!stage) return;
 
     const updateBounds = (width: number, height: number) => {
-      radiusXRef.current = Math.max(115, Math.min(285, width * 0.42));
-      radiusYRef.current = Math.max(105, Math.min(210, height * 0.41));
+      if (width < 480) {
+        radiusXRef.current = Math.max(76, width * 0.3);
+        radiusYRef.current = Math.max(82, height * 0.35);
+      } else {
+        radiusXRef.current = Math.max(115, Math.min(285, width * 0.42));
+        radiusYRef.current = Math.max(105, Math.min(210, height * 0.41));
+      }
       projectPoints();
     };
 
@@ -353,7 +358,7 @@ export default function TechnologyOrbit() {
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
-        className={`relative w-full h-[320px] sm:h-[380px] lg:h-[440px] select-none touch-pan-y focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]/40 ${
+        className={`relative w-full h-[290px] sm:h-[360px] lg:h-[440px] select-none touch-pan-y focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]/40 ${
           isDragging ? "cursor-grabbing" : "cursor-grab"
         }`}
       >
@@ -391,7 +396,7 @@ export default function TechnologyOrbit() {
               className="absolute top-1/2 left-1/2 will-change-transform"
             >
               <div
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs sm:text-[13px] font-medium whitespace-nowrap border transition-colors duration-150 ${
+                className={`inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-md text-[11px] sm:text-[13px] font-medium whitespace-nowrap border transition-colors duration-150 ${
                   isLearning
                     ? "bg-theme-elevated/90 border-dashed border-theme-borderStrong text-theme-secondary hover:border-[var(--accent-color)] hover:text-theme-text"
                     : "bg-theme-surface/95 border-theme-border text-theme-text hover:border-[var(--accent-color)] hover:scale-105"

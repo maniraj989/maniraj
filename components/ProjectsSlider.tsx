@@ -124,7 +124,7 @@ export default function ProjectsSlider() {
 
       const scale = minScale + (1 - minScale) * depth;
       const opacity = 0.24 + 0.76 * Math.pow(depth, 1.4);
-      const rotateY = mode === "mobile" ? -sinVal * maxTiltDeg * 0.5 : -sinVal * maxTiltDeg;
+      const rotateY = mode === "mobile" ? 0 : -sinVal * maxTiltDeg;
       const zIndex = Math.round(depth * 100);
 
       cardEl.style.transform = `translate3d(${x.toFixed(2)}px, 0px, ${z.toFixed(2)}px) rotateY(${rotateY.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
@@ -382,9 +382,9 @@ export default function ProjectsSlider() {
     <section
       ref={sectionRef}
       id="work"
-      className="py-20 md:py-28 bg-theme-alt border-b border-theme-border overflow-x-clip"
+      className="py-14 sm:py-16 md:py-24 bg-theme-alt border-b border-theme-border overflow-x-clip"
     >
-      <SectionReveal className="max-w-editorial mx-auto px-4 sm:px-8">
+      <SectionReveal className="max-w-editorial mx-auto px-4 sm:px-6 md:px-8 lg:px-12">
         {/* Section Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 pb-6 border-b border-theme-border">
           <div>
@@ -498,7 +498,7 @@ export default function ProjectsSlider() {
               <div
                 ref={stageRef}
                 style={{ transformStyle: "preserve-3d", perspective: "1450px" }}
-                className="relative mx-auto h-[230px] sm:h-[310px] md:h-[350px] lg:h-[400px] w-full flex items-center justify-center"
+                className="relative mx-auto h-[200px] sm:h-[290px] md:h-[340px] lg:h-[390px] w-full flex items-center justify-center"
               >
                 {projectsData.map((project, idx) => {
                   const isCenter = idx === activeIndex;
@@ -512,7 +512,7 @@ export default function ProjectsSlider() {
                         if (dragMovedRef.current) return;
                         rotateToProject(idx);
                       }}
-                      className={`absolute w-[68%] sm:w-[56%] md:w-[46%] lg:w-[42%] max-w-[510px] aspect-[16/10] rounded-xl overflow-hidden border bg-theme-surface shadow-md transition-[border-color] duration-200 will-change-transform ${
+                      className={`absolute w-[76%] sm:w-[58%] md:w-[46%] lg:w-[42%] max-w-[510px] aspect-[16/10] rounded-xl overflow-hidden border bg-theme-surface shadow-md transition-[border-color] duration-200 will-change-transform ${
                         isCenter
                           ? "border-theme-borderStrong"
                           : "border-theme-border hover:border-theme-borderStrong"

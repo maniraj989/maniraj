@@ -33,7 +33,7 @@ export default function ThemeSwitcher() {
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className="inline-flex items-center justify-center w-9 h-9 rounded-md bg-theme-surface border border-theme-border text-theme-secondary hover:text-theme-text hover:border-theme-borderStrong transition-colors duration-150"
+        className="inline-flex items-center justify-center w-10 h-10 rounded-md bg-theme-surface border border-theme-border text-theme-secondary hover:text-theme-text hover:border-theme-borderStrong transition-colors duration-150"
         aria-label="Appearance settings"
         aria-expanded={open}
         aria-haspopup="true"
@@ -46,7 +46,7 @@ export default function ThemeSwitcher() {
         <div
           role="dialog"
           aria-label="Accent color settings"
-          className="absolute right-0 top-11 z-50 w-44 p-3 rounded-lg bg-theme-surface border border-theme-border shadow-md"
+          className="absolute right-0 top-12 z-50 w-44 max-w-[calc(100vw-2rem)] p-3 rounded-lg bg-theme-surface border border-theme-border shadow-md"
         >
           <p className="text-[11px] font-medium text-theme-muted mb-2">
             Accent color
@@ -62,11 +62,10 @@ export default function ThemeSwitcher() {
                     setAccent(item.id);
                     setOpen(false);
                   }}
-                  className={`flex items-center gap-2 px-2 py-1.5 rounded text-xs transition-colors ${
-                    isSelected
-                      ? "bg-theme-elevated text-theme-text font-medium border border-theme-borderStrong"
-                      : "text-theme-secondary hover:bg-theme-elevated hover:text-theme-text border border-transparent"
-                  }`}
+                  className={`flex items-center gap-2 px-2 py-1.5 rounded text-xs transition-colors ${isSelected
+                    ? "bg-theme-elevated text-theme-text font-medium border border-theme-borderStrong"
+                    : "text-theme-secondary hover:bg-theme-elevated hover:text-theme-text border border-transparent"
+                    }`}
                 >
                   <span
                     className="w-2.5 h-2.5 rounded-sm shrink-0"
@@ -84,7 +83,7 @@ export default function ThemeSwitcher() {
       <button
         type="button"
         onClick={toggleMode}
-        className="inline-flex items-center justify-center w-9 h-9 rounded-md bg-theme-surface border border-theme-border text-theme-secondary hover:text-theme-text hover:border-theme-borderStrong transition-colors duration-150"
+        className="inline-flex items-center justify-center w-10 h-10 rounded-md bg-theme-surface border border-theme-border text-theme-secondary hover:text-theme-text hover:border-theme-borderStrong transition-colors duration-150"
         aria-label={`Switch to ${mode === "dark" ? "light" : "dark"} mode`}
         title={`Switch to ${mode === "dark" ? "light" : "dark"} mode`}
       >

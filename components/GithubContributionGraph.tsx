@@ -133,7 +133,7 @@ export default function GithubContributionGraph({
                 <button
                   type="button"
                   onClick={() => setIsPaused((prev) => !prev)}
-                  className="inline-flex items-center justify-center w-7 h-7 rounded border border-theme-border bg-theme-elevated text-theme-secondary hover:text-theme-text hover:border-theme-borderStrong transition-colors"
+                  className="inline-flex items-center justify-center w-9 h-9 sm:w-7 sm:h-7 rounded border border-theme-border bg-theme-elevated text-theme-secondary hover:text-theme-text hover:border-theme-borderStrong transition-colors"
                   aria-label={isPaused ? "Resume 3D rotation" : "Pause 3D rotation"}
                   aria-pressed={isPaused}
                   title={isPaused ? "Resume rotation" : "Pause rotation"}
@@ -144,7 +144,7 @@ export default function GithubContributionGraph({
               <button
                 type="button"
                 onClick={() => graph3DRef.current?.zoomOut()}
-                className="inline-flex items-center justify-center w-7 h-7 rounded border border-theme-border bg-theme-elevated text-theme-secondary hover:text-theme-text hover:border-theme-borderStrong transition-colors"
+                className="inline-flex items-center justify-center w-9 h-9 sm:w-7 sm:h-7 rounded border border-theme-border bg-theme-elevated text-theme-secondary hover:text-theme-text hover:border-theme-borderStrong transition-colors"
                 aria-label="Zoom out 3D graph"
                 title="Zoom out"
               >
@@ -153,7 +153,7 @@ export default function GithubContributionGraph({
               <button
                 type="button"
                 onClick={() => graph3DRef.current?.zoomIn()}
-                className="inline-flex items-center justify-center w-7 h-7 rounded border border-theme-border bg-theme-elevated text-theme-secondary hover:text-theme-text hover:border-theme-borderStrong transition-colors"
+                className="inline-flex items-center justify-center w-9 h-9 sm:w-7 sm:h-7 rounded border border-theme-border bg-theme-elevated text-theme-secondary hover:text-theme-text hover:border-theme-borderStrong transition-colors"
                 aria-label="Zoom in 3D graph"
                 title="Zoom in"
               >
@@ -162,7 +162,7 @@ export default function GithubContributionGraph({
               <button
                 type="button"
                 onClick={() => graph3DRef.current?.resetView()}
-                className="inline-flex items-center justify-center w-7 h-7 rounded border border-theme-border bg-theme-elevated text-theme-secondary hover:text-theme-text hover:border-theme-borderStrong transition-colors"
+                className="inline-flex items-center justify-center w-9 h-9 sm:w-7 sm:h-7 rounded border border-theme-border bg-theme-elevated text-theme-secondary hover:text-theme-text hover:border-theme-borderStrong transition-colors"
                 aria-label="Reset 3D camera view"
                 title="Reset camera"
               >
@@ -181,7 +181,7 @@ export default function GithubContributionGraph({
               type="button"
               onClick={() => handleModeChange("2d")}
               aria-pressed={graphMode === "2d"}
-              className={`px-2.5 h-6 rounded text-[11px] font-mono font-medium transition-colors duration-150 ${
+              className={`px-3 sm:px-2.5 h-8 sm:h-6 rounded text-xs sm:text-[11px] font-mono font-medium transition-colors duration-150 ${
                 graphMode === "2d"
                   ? "bg-[var(--accent-color)] text-white shadow-xs"
                   : "text-theme-secondary hover:text-theme-text"
@@ -193,7 +193,7 @@ export default function GithubContributionGraph({
               type="button"
               onClick={() => handleModeChange("3d")}
               aria-pressed={graphMode === "3d"}
-              className={`px-2.5 h-6 rounded text-[11px] font-mono font-medium transition-colors duration-150 ${
+              className={`px-3 sm:px-2.5 h-8 sm:h-6 rounded text-xs sm:text-[11px] font-mono font-medium transition-colors duration-150 ${
                 graphMode === "3d"
                   ? "bg-[var(--accent-color)] text-white shadow-xs"
                   : "text-theme-secondary hover:text-theme-text"

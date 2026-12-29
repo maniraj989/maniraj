@@ -105,11 +105,11 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" className="py-16 md:py-20 bg-theme-bg">
-      <div className="max-w-editorial mx-auto px-4 sm:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.22fr] gap-10 lg:gap-14 items-center">
+    <section id="contact" className="py-12 sm:py-16 md:py-20 bg-theme-bg">
+      <div className="max-w-editorial mx-auto px-4 sm:px-6 md:px-8 lg:px-12">
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.22fr] gap-8 sm:gap-10 lg:gap-14 items-center">
           {/* Left Column (~45%): Editorial Contact Details */}
-          <div>
+          <div className="min-w-0">
             <p className="text-xs font-mono font-medium tracking-[0.18em] uppercase text-[var(--accent-color)] mb-2">
               Contact
             </p>
@@ -204,7 +204,7 @@ export default function Contact() {
           </div>
 
           {/* Right Column (~55%): Single Refined Form Container */}
-          <div className="p-6 sm:p-7 rounded-[10px] bg-theme-surface border border-theme-border shadow-sm">
+          <div className="min-w-0 p-5 sm:p-7 rounded-[10px] bg-theme-surface border border-theme-border shadow-sm">
             <h3 className="text-lg font-semibold text-theme-text tracking-tight mb-5">
               Send a message
             </h3>
@@ -248,7 +248,7 @@ export default function Contact() {
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                       placeholder="Your name"
-                      className="w-full px-3.5 h-[48px] rounded-[8px] border border-theme-border hover:border-theme-borderStrong bg-theme-bg text-[15px] text-theme-text placeholder:text-theme-muted focus:outline-none focus:border-[var(--accent-color)] focus:ring-2 focus:ring-[var(--accent-color)]/20 transition-colors duration-150"
+                      className="w-full px-3.5 h-[48px] rounded-[8px] border border-theme-border hover:border-theme-borderStrong bg-theme-bg text-base sm:text-[15px] text-theme-text placeholder:text-theme-muted focus:outline-none focus:border-[var(--accent-color)] focus:ring-2 focus:ring-[var(--accent-color)]/20 transition-colors duration-150"
                     />
                   </div>
 
@@ -267,7 +267,7 @@ export default function Contact() {
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                       placeholder="you@example.com"
-                      className="w-full px-3.5 h-[48px] rounded-[8px] border border-theme-border hover:border-theme-borderStrong bg-theme-bg text-[15px] text-theme-text placeholder:text-theme-muted focus:outline-none focus:border-[var(--accent-color)] focus:ring-2 focus:ring-[var(--accent-color)]/20 transition-colors duration-150"
+                      className="w-full px-3.5 h-[48px] rounded-[8px] border border-theme-border hover:border-theme-borderStrong bg-theme-bg text-base sm:text-[15px] text-theme-text placeholder:text-theme-muted focus:outline-none focus:border-[var(--accent-color)] focus:ring-2 focus:ring-[var(--accent-color)]/20 transition-colors duration-150"
                     />
                   </div>
                 </div>
@@ -284,7 +284,7 @@ export default function Contact() {
                     name="subject"
                     value={formData.subject}
                     onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                    className="w-full px-3.5 h-[48px] rounded-[8px] border border-theme-border hover:border-theme-borderStrong bg-theme-bg text-[15px] text-theme-text focus:outline-none focus:border-[var(--accent-color)] focus:ring-2 focus:ring-[var(--accent-color)]/20 transition-colors duration-150"
+                    className="w-full px-3.5 h-[48px] rounded-[8px] border border-theme-border hover:border-theme-borderStrong bg-theme-bg text-base sm:text-[15px] text-theme-text focus:outline-none focus:border-[var(--accent-color)] focus:ring-2 focus:ring-[var(--accent-color)]/20 transition-colors duration-150"
                   >
                     {INQUIRY_OPTIONS.map((option) => (
                       <option key={option} value={option}>
@@ -309,7 +309,7 @@ export default function Contact() {
                     value={formData.message}
                     onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                     placeholder="Tell me about the role, project, or question..."
-                    className="w-full px-3.5 py-3 rounded-[8px] border border-theme-border hover:border-theme-borderStrong bg-theme-bg text-[15px] text-theme-text leading-relaxed placeholder:text-theme-muted focus:outline-none focus:border-[var(--accent-color)] focus:ring-2 focus:ring-[var(--accent-color)]/20 resize-y transition-colors duration-150"
+                    className="w-full px-3.5 py-3 rounded-[8px] border border-theme-border hover:border-theme-borderStrong bg-theme-bg text-base sm:text-[15px] text-theme-text leading-relaxed placeholder:text-theme-muted focus:outline-none focus:border-[var(--accent-color)] focus:ring-2 focus:ring-[var(--accent-color)]/20 resize-y transition-colors duration-150"
                   />
                 </div>
 

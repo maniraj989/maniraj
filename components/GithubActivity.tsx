@@ -92,8 +92,8 @@ export default function GithubActivity() {
   }, []);
 
   return (
-    <section ref={sectionRef} id="github" className="py-14 md:py-16 bg-theme-alt border-b border-theme-border">
-      <SectionReveal className="max-w-editorial mx-auto px-4 sm:px-8">
+    <section ref={sectionRef} id="github" className="py-12 sm:py-14 md:py-16 bg-theme-alt border-b border-theme-border">
+      <SectionReveal className="max-w-editorial mx-auto px-4 sm:px-6 md:px-8 lg:px-12">
         {/* Compact Section Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-5 pb-3 border-b border-theme-border">
           <div>

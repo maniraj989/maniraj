@@ -65,18 +65,18 @@ export default function CodeVisual() {
         className="rounded-lg overflow-hidden bg-theme-surface border border-theme-border hover:border-theme-borderStrong shadow-sm hover:shadow-md transition-[border-color,box-shadow,transform] duration-200 ease-out will-change-transform"
       >
         {/* Window Chrome */}
-        <div className="grid grid-cols-3 items-center px-4 py-2.5 bg-theme-elevated border-b border-theme-border">
-          <div className="flex items-center gap-1.5" aria-hidden="true">
+        <div className="grid grid-cols-[auto_1fr] sm:grid-cols-3 items-center gap-3 px-3.5 sm:px-4 py-2.5 bg-theme-elevated border-b border-theme-border">
+          <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
             <span className="w-2.5 h-2.5 rounded-full bg-[#FF5F56]/85" />
             <span className="w-2.5 h-2.5 rounded-full bg-[#FFBD2E]/85" />
             <span className="w-2.5 h-2.5 rounded-full bg-[#27C93F]/85" />
           </div>
 
-          <div className="justify-self-center px-3 py-0.5 rounded bg-theme-surface border border-theme-border text-[11px] font-mono text-theme-text truncate max-w-full">
+          <div className="justify-self-end sm:justify-self-center px-2.5 sm:px-3 py-0.5 rounded bg-theme-surface border border-theme-border text-[10px] sm:text-[11px] font-mono text-theme-text truncate max-w-full">
             manirajsharma.com.np
           </div>
 
-          <div />
+          <div className="hidden sm:block" />
         </div>
 
         {/* File Tabs with Smooth Active Underline */}
@@ -129,7 +129,7 @@ export default function CodeVisual() {
         <div
           key={activeTab}
           role="tabpanel"
-          className="tab-fade-slide p-4 sm:p-5 font-mono text-xs leading-relaxed text-theme-text select-text overflow-x-auto no-scrollbar"
+          className="tab-fade-slide p-3.5 sm:p-5 font-mono text-[11px] sm:text-xs leading-relaxed text-theme-text select-text overflow-x-auto no-scrollbar"
         >
           {activeTab === "dev" ? (
             <div className="space-y-1.5 min-w-[400px]">

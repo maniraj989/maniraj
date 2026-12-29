@@ -25,10 +25,10 @@ export default function ResumePage() {
     <div className="min-h-screen bg-theme-bg text-theme-text transition-colors duration-300 py-12 sm:py-16">
       <div className="max-w-4xl mx-auto px-4 sm:px-8">
         {/* Navigation & Action Bar */}
-        <div className="flex items-center justify-between pb-8 mb-10 border-b border-theme-border">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-6 sm:pb-8 mb-8 sm:mb-10 border-b border-theme-border">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-theme-muted hover:text-theme-text transition-colors"
+            className="inline-flex items-center gap-2 min-h-[40px] text-xs font-mono uppercase tracking-wider text-theme-muted hover:text-theme-text transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back to Portfolio</span>
@@ -37,7 +37,7 @@ export default function ResumePage() {
           <a
             href="/resume/Maniraj-Sharma-Resume.pdf"
             download="Maniraj-Sharma-Resume.pdf"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-md text-xs font-semibold bg-[var(--accent-color)] hover:bg-[var(--accent-hover)] text-white shadow-sm transition-all duration-150 active:scale-95"
+            className="inline-flex items-center gap-2 px-4 min-h-[44px] rounded-md text-xs font-semibold bg-[var(--accent-color)] hover:bg-[var(--accent-hover)] text-white shadow-sm transition-all duration-150 active:scale-95"
           >
             <span>Download PDF</span>
             <Download className="w-3.5 h-3.5" />

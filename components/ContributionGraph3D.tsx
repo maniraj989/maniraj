@@ -729,7 +729,7 @@ const ContributionGraph3D = forwardRef<
   return (
     <div
       ref={containerRef}
-      className="relative w-full h-[230px] sm:h-[280px] lg:h-[320px] overflow-hidden"
+      className="relative w-full h-[220px] sm:h-[280px] lg:h-[320px] overflow-hidden"
     >
       <canvas
         ref={canvasRef}

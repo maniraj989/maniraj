@@ -27,14 +27,14 @@ export default function Hero() {
   return (
     <section
       id="hero"
-      className="relative overflow-hidden pt-28 pb-16 md:pt-32 md:pb-24 border-b border-theme-border"
+      className="relative overflow-hidden pt-24 pb-12 sm:pt-28 sm:pb-16 md:pt-32 md:pb-24 border-b border-theme-border"
     >
       <HeroSpotlight />
 
-      <div className="relative max-w-editorial mx-auto px-4 sm:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-[1.22fr_1fr] gap-12 lg:gap-14 xl:gap-16 items-center">
+      <div className="relative max-w-editorial mx-auto px-4 sm:px-6 md:px-8 lg:px-12">
+        <div className="grid grid-cols-1 lg:grid-cols-[1.22fr_1fr] gap-10 md:gap-12 lg:gap-14 xl:gap-16 items-center">
           {/* Left Column (~55%): Editorial Typography & Actions */}
-          <div className="flex flex-col justify-center">
+          <div className="flex flex-col justify-center min-w-0">
             <div
               className="hero-anim-fade inline-flex items-center gap-2 mb-6"
               style={{ animationDelay: "80ms" }}
@@ -45,7 +45,7 @@ export default function Hero() {
               </span>
             </div>
 
-            <h1 className="font-editorial-serif text-[clamp(3.75rem,9vw,8.75rem)] font-normal tracking-tight text-theme-text leading-[0.92]">
+            <h1 className="font-editorial-serif text-[clamp(3.35rem,9vw,8.75rem)] font-normal tracking-tight text-theme-text leading-[0.92]">
               <span className="block overflow-hidden pb-[0.06em] -mb-[0.06em]">
                 <span
                   className="hero-mask-up block"
@@ -139,7 +139,7 @@ export default function Hero() {
 
           {/* Right Column (~45%): Interactive 3D Developer Code Editor */}
           <div
-            className="hero-anim-right w-full"
+            className="hero-anim-right w-full min-w-0"
             style={{ animationDelay: "420ms" }}
           >
             <CodeVisual />

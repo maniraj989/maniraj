@@ -10,8 +10,8 @@ function getMonogram(name: string): string {
 
 export default function ExperienceEducation() {
   return (
-    <section id="experience" className="py-16 md:py-20 bg-theme-alt border-b border-theme-border">
-      <div className="max-w-editorial mx-auto px-4 sm:px-8">
+    <section id="experience" className="py-12 sm:py-16 md:py-20 bg-theme-alt border-b border-theme-border">
+      <div className="max-w-editorial mx-auto px-4 sm:px-6 md:px-8 lg:px-12">
         {/* Section Header */}
         <div className="mb-10 pb-5 border-b border-theme-border">
           <p className="text-xs font-mono font-medium tracking-[0.18em] uppercase text-[var(--accent-color)] mb-1.5">
@@ -25,7 +25,7 @@ export default function ExperienceEducation() {
         {/* Two-Column Split (~55% Work Experience / ~45% Education) */}
         <div className="grid grid-cols-1 lg:grid-cols-[1.22fr_1fr] gap-10 lg:gap-12 items-start">
           {/* Left Column (~55%): Work Experience Timeline */}
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-2 mb-6">
               <Briefcase className="w-4 h-4 text-[var(--accent-color)]" aria-hidden="true" />
               <h3 className="text-xs font-mono font-semibold tracking-[0.18em] uppercase text-theme-secondary">
@@ -88,7 +88,7 @@ export default function ExperienceEducation() {
           </div>
 
           {/* Right Column (~45%): Education */}
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-2 mb-6">
               <GraduationCap className="w-4 h-4 text-[var(--accent-color)]" aria-hidden="true" />
               <h3 className="text-xs font-mono font-semibold tracking-[0.18em] uppercase text-theme-secondary">

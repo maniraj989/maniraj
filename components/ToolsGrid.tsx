@@ -59,11 +59,11 @@ const skillGroups: SkillGroup[] = [
 
 export default function ToolsGrid() {
   return (
-    <section id="skills" className="py-16 md:py-20 bg-theme-bg border-b border-theme-border">
-      <div className="max-w-editorial mx-auto px-4 sm:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+    <section id="skills" className="py-12 sm:py-16 md:py-20 bg-theme-bg border-b border-theme-border">
+      <div className="max-w-editorial mx-auto px-4 sm:px-6 md:px-8 lg:px-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-12 items-center">
           {/* Left Column (6 cols): Heading + Compact 2-Column Categorized Skills */}
-          <div className="lg:col-span-6">
+          <div className="lg:col-span-6 min-w-0">
             <SectionReveal className="mb-7">
               <p className="text-xs font-mono font-medium tracking-[0.18em] uppercase text-[var(--accent-color)] mb-1.5">
                 Capabilities
@@ -118,7 +118,7 @@ export default function ToolsGrid() {
           </div>
 
           {/* Right Column (6 cols): Enlarged Interactive 3D Technology Orbit */}
-          <SectionReveal delay={100} className="lg:col-span-6 w-full">
+          <SectionReveal delay={100} className="lg:col-span-6 w-full min-w-0">
             <TechnologyOrbit />
           </SectionReveal>
         </div>

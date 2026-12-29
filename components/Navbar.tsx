@@ -58,7 +58,7 @@ export default function Navbar() {
           : "bg-theme-bg/85 border-b border-transparent"
       }`}
     >
-      <div className="max-w-editorial mx-auto px-4 sm:px-8 h-16 flex items-center justify-between">
+      <div className="max-w-editorial mx-auto px-4 sm:px-6 md:px-8 lg:px-12 h-16 flex items-center justify-between gap-2">
         {/* Left: Clean Typographic Wordmark */}
         <Link
           href="/#hero"
@@ -68,7 +68,7 @@ export default function Navbar() {
         </Link>
 
         {/* Center: Desktop Navigation */}
-        <nav className="hidden lg:flex items-center space-x-7" aria-label="Main Navigation">
+        <nav className="hidden lg:flex items-center space-x-5 xl:space-x-7" aria-label="Main Navigation">
           {navLinks.map((link) => {
             const sectionId = link.href.replace("/#", "");
             const isActive = activeSection === sectionId;
@@ -131,7 +131,7 @@ export default function Navbar() {
       {mobileMenuOpen && (
         <div
           id="mobile-navigation-drawer"
-          className="lg:hidden bg-theme-bg border-b border-theme-border px-4 sm:px-8 py-5 space-y-4"
+          className="lg:hidden bg-theme-bg border-b border-theme-border px-4 sm:px-6 md:px-8 py-5 space-y-4 max-h-[calc(100dvh-4rem)] overflow-y-auto"
         >
           <nav className="flex flex-col space-y-1" aria-label="Mobile Navigation">
             {navLinks.map((link) => {
