@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import Image from "next/image";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Eye } from "lucide-react";
 import { Project } from "@/data/projects";
 
 function GitHubIcon({ className }: { className?: string }) {
@@ -19,9 +19,11 @@ function GitHubIcon({ className }: { className?: string }) {
 
 export default function ProjectCard({
   project,
+  onPreview,
 }: {
   project: Project;
   index?: number;
+  onPreview?: (project: Project) => void;
 }) {
   const cardRef = useRef<HTMLElement>(null);
 
@@ -46,8 +48,8 @@ export default function ProjectCard({
       const rect = card.getBoundingClientRect();
       const x = (e.clientX - rect.left) / rect.width - 0.5;
       const y = (e.clientY - rect.top) / rect.height - 0.5;
-      rotY = x * 6; // max ±3deg
-      rotX = -y * 6; // max ±3deg
+      rotY = x * 6;
+      rotX = -y * 6;
       if (rafId === null) {
         rafId = requestAnimationFrame(applyTilt);
       }
@@ -73,30 +75,48 @@ export default function ProjectCard({
     };
   }, []);
 
+  const imageNode = (
+    <div className="relative aspect-[16/10] w-full overflow-hidden">
+      <Image
+        src={project.image}
+        alt={`${project.title} application screenshot`}
+        fill
+        sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 420px"
+        className="object-cover object-top transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+      />
+    </div>
+  );
+
   return (
     <article
       ref={cardRef}
       className="group flex flex-col justify-between h-full rounded-xl border border-theme-border hover:border-theme-borderStrong bg-theme-surface shadow-sm hover:shadow-md overflow-hidden transition-[border-color,box-shadow,transform] duration-250 ease-out will-change-transform"
     >
       <div>
-        <a
-          href={project.liveUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="block border-b border-theme-border bg-theme-elevated overflow-hidden"
-        >
-          <div className="relative aspect-[16/10] w-full overflow-hidden">
-            <Image
-              src={project.image}
-              alt={`${project.title} application screenshot`}
-              fill
-              sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 420px"
-              className="object-cover object-top transition-transform duration-300 ease-out group-hover:scale-[1.03]"
-            />
-          </div>
-        </a>
+        {project.liveUrl ? (
+          <a
+            href={project.liveUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block border-b border-theme-border bg-theme-elevated overflow-hidden"
+          >
+            {imageNode}
+          </a>
+        ) : (
+          <button
+            type="button"
+            onClick={() => onPreview?.(project)}
+            className="block w-full text-left border-b border-theme-border bg-theme-elevated overflow-hidden focus:outline-none"
+            aria-label={`Preview ${project.title} screenshot`}
+          >
+            {imageNode}
+          </button>
+        )}
 
         <div className="p-6">
+          <p className="text-[11px] font-mono uppercase tracking-wider text-[var(--accent-color)] mb-1">
+            {project.category}
+          </p>
           <h3 className="font-sans font-semibold text-xl sm:text-[22px] text-theme-text tracking-tight group-hover:text-[var(--accent-color)] transition-colors duration-200">
             {project.title}
           </h3>
@@ -119,25 +139,38 @@ export default function ProjectCard({
       </div>
 
       <div className="px-6 pb-5 pt-3.5 border-t border-theme-border/70 flex items-center gap-6">
-        <a
-          href={project.liveUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="group/link link-underline inline-flex items-center gap-1.5 min-h-[36px] text-sm font-medium text-theme-text hover:text-[var(--accent-color)] transition-colors duration-150"
-        >
-          <span>Live Demo</span>
-          <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5" />
-        </a>
+        {project.liveUrl ? (
+          <a
+            href={project.liveUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group/link link-underline inline-flex items-center gap-1.5 min-h-[36px] text-sm font-medium text-theme-text hover:text-[var(--accent-color)] transition-colors duration-150"
+          >
+            <span>Live Demo</span>
+            <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5" />
+          </a>
+        ) : (
+          <button
+            type="button"
+            onClick={() => onPreview?.(project)}
+            className="link-underline inline-flex items-center gap-1.5 min-h-[36px] text-sm font-medium text-theme-text hover:text-[var(--accent-color)] transition-colors duration-150"
+          >
+            <Eye className="w-4 h-4" />
+            <span>View preview</span>
+          </button>
+        )}
 
-        <a
-          href={project.githubUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="link-underline inline-flex items-center gap-1.5 min-h-[36px] text-sm font-medium text-theme-secondary hover:text-theme-text transition-colors duration-150"
-        >
-          <GitHubIcon className="w-4 h-4" />
-          <span>GitHub</span>
-        </a>
+        {project.githubUrl && (
+          <a
+            href={project.githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="link-underline inline-flex items-center gap-1.5 min-h-[36px] text-sm font-medium text-theme-secondary hover:text-theme-text transition-colors duration-150"
+          >
+            <GitHubIcon className="w-4 h-4" />
+            <span>GitHub</span>
+          </a>
+        )}
       </div>
     </article>
   );

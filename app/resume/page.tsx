@@ -199,23 +199,27 @@ export default function ResumePage() {
                       {project.title}
                     </h3>
                     <div className="flex items-center gap-3 text-xs font-mono">
-                      <a
-                        href={project.liveUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-[var(--accent-color)] hover:underline flex items-center gap-1"
-                      >
-                        <span>Demo</span>
-                        <ExternalLink className="w-3 h-3" />
-                      </a>
-                      <a
-                        href={project.githubUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-theme-muted hover:text-theme-text"
-                      >
-                        GitHub
-                      </a>
+                      {project.liveUrl && (
+                        <a
+                          href={project.liveUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-[var(--accent-color)] hover:underline flex items-center gap-1"
+                        >
+                          <span>Demo</span>
+                          <ExternalLink className="w-3 h-3" />
+                        </a>
+                      )}
+                      {project.githubUrl && (
+                        <a
+                          href={project.githubUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-theme-muted hover:text-theme-text"
+                        >
+                          GitHub
+                        </a>
+                      )}
                     </div>
                   </div>
                   <p className="text-xs sm:text-sm text-theme-muted mt-1 leading-relaxed">

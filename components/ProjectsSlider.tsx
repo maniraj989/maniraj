@@ -8,16 +8,18 @@ import {
   Pause,
   Play,
   ArrowUpRight,
+  Eye,
   Layers,
   LayoutGrid,
+  X,
 } from "lucide-react";
-import { projectsData } from "@/data/projects";
+import { Project, projectsData } from "@/data/projects";
 import ProjectCard from "./ProjectCard";
 import SectionReveal from "./SectionReveal";
 
-const BASE_ROTATION_SPEED = (2 * Math.PI) / 30; // ~1 full revolution every 30s
-const MAX_RELEASE_VELOCITY = 4.2; // rad/s
-const DAMPING_PER_FRAME = 0.94; // per 60fps reference frame
+const BASE_ROTATION_SPEED = (2 * Math.PI) / 34; // ~1 full revolution every 34s
+const MAX_RELEASE_VELOCITY = 4.2;
+const DAMPING_PER_FRAME = 0.94;
 
 function GitHubIcon({ className }: { className?: string }) {
   return (
@@ -47,8 +49,8 @@ export default function ProjectsSlider() {
   const [isPaused, setIsPaused] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const [previewProject, setPreviewProject] = useState<Project | null>(null);
 
-  // Refs for high-frequency animation state (zero per-frame React re-renders)
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -59,7 +61,7 @@ export default function ProjectsSlider() {
   const targetRotationRef = useRef<number | null>(null);
   const activeIndexRef = useRef(0);
 
-  const radiusRef = useRef(320);
+  const radiusRef = useRef(360);
   const viewportModeRef = useRef<"mobile" | "tablet" | "desktop">("desktop");
 
   const isPausedRef = useRef(false);
@@ -67,9 +69,9 @@ export default function ProjectsSlider() {
   const isFocusedRef = useRef(false);
   const isInViewRef = useRef(true);
   const isTabVisibleRef = useRef(true);
+  const isPreviewOpenRef = useRef(false);
   const reducedMotionRef = useRef(false);
 
-  // Pointer drag tracking
   const pointerDownRef = useRef(false);
   const dragMovedRef = useRef(false);
   const startXRef = useRef(0);
@@ -80,14 +82,25 @@ export default function ProjectsSlider() {
     isPausedRef.current = isPaused;
   }, [isPaused]);
 
-  // Apply 3D circular transforms directly to card DOM nodes
+  useEffect(() => {
+    isPreviewOpenRef.current = previewProject !== null;
+    if (!previewProject) return;
+
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPreviewProject(null);
+    };
+    document.addEventListener("keydown", handleEscape);
+    return () => document.removeEventListener("keydown", handleEscape);
+  }, [previewProject]);
+
+  // Apply 3D circular transforms directly to 6 card DOM nodes
   const updateCardsLayout = useCallback(() => {
     const rotation = rotationRef.current;
     const radius = radiusRef.current;
     const mode = viewportModeRef.current;
 
-    const maxTiltDeg = mode === "desktop" ? 26 : mode === "tablet" ? 18 : 10;
-    const minScale = mode === "mobile" ? 0.72 : 0.62;
+    const maxTiltDeg = mode === "desktop" ? 28 : mode === "tablet" ? 20 : 12;
+    const minScale = mode === "mobile" ? 0.68 : 0.58;
 
     let closestIdx = 0;
     let maxCos = -Infinity;
@@ -110,7 +123,7 @@ export default function ProjectsSlider() {
       const depth = (cosVal + 1) / 2; // 0 (rear) -> 1 (front)
 
       const scale = minScale + (1 - minScale) * depth;
-      const opacity = 0.28 + 0.72 * Math.pow(depth, 1.35);
+      const opacity = 0.24 + 0.76 * Math.pow(depth, 1.4);
       const rotateY = mode === "mobile" ? -sinVal * maxTiltDeg * 0.5 : -sinVal * maxTiltDeg;
       const zIndex = Math.round(depth * 100);
 
@@ -125,7 +138,7 @@ export default function ProjectsSlider() {
     }
   }, [angleStep, count]);
 
-  // Responsive radius & perspective via ResizeObserver
+  // Responsive radius & perspective tuned for 6 projects
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
@@ -133,16 +146,16 @@ export default function ProjectsSlider() {
     const updateGeometry = (width: number) => {
       if (width < 640) {
         viewportModeRef.current = "mobile";
-        radiusRef.current = Math.min(155, width * 0.4);
-        stage.style.perspective = "900px";
+        radiusRef.current = Math.min(180, width * 0.43);
+        stage.style.perspective = "950px";
       } else if (width < 1024) {
         viewportModeRef.current = "tablet";
-        radiusRef.current = Math.min(250, width * 0.3);
-        stage.style.perspective = "1150px";
+        radiusRef.current = Math.min(295, width * 0.33);
+        stage.style.perspective = "1200px";
       } else {
         viewportModeRef.current = "desktop";
-        radiusRef.current = Math.min(350, width * 0.29);
-        stage.style.perspective = "1400px";
+        radiusRef.current = Math.min(410, width * 0.33);
+        stage.style.perspective = "1450px";
       }
       updateCardsLayout();
     };
@@ -160,7 +173,6 @@ export default function ProjectsSlider() {
     }
   }, [updateCardsLayout, viewMode]);
 
-  // Reduced motion preference
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     reducedMotionRef.current = mq.matches;
@@ -174,7 +186,6 @@ export default function ProjectsSlider() {
     return () => mq.removeEventListener("change", handleChange);
   }, []);
 
-  // IntersectionObserver & visibilitychange to pause rAF when offscreen or tab inactive
   useEffect(() => {
     const el = sectionRef.current;
     let observer: IntersectionObserver | null = null;
@@ -214,11 +225,10 @@ export default function ProjectsSlider() {
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
 
-      const canRun = isInViewRef.current && isTabVisibleRef.current;
+      const canRun = isInViewRef.current && isTabVisibleRef.current && !isPreviewOpenRef.current;
 
       if (canRun && !pointerDownRef.current) {
         if (targetRotationRef.current !== null) {
-          // Smoothly rotate toward target project
           const diff = targetRotationRef.current - rotationRef.current;
           if (Math.abs(diff) < 0.002 || reducedMotionRef.current) {
             rotationRef.current = targetRotationRef.current;
@@ -228,7 +238,6 @@ export default function ProjectsSlider() {
           }
           updateCardsLayout();
         } else if (Math.abs(velocityRef.current) > 0.003 && !reducedMotionRef.current) {
-          // Momentum & damping after drag release
           rotationRef.current += velocityRef.current * dt;
           velocityRef.current *= Math.pow(DAMPING_PER_FRAME, dt * 60);
           if (Math.abs(velocityRef.current) <= 0.003) {
@@ -236,7 +245,6 @@ export default function ProjectsSlider() {
           }
           updateCardsLayout();
         } else if (!reducedMotionRef.current) {
-          // Continuous automatic rotation (slowed/paused smoothly when hovered, focused, or manually paused)
           const shouldRotate =
             !isPausedRef.current && !isHoveredRef.current && !isFocusedRef.current;
           const targetAutoSpeed = shouldRotate ? BASE_ROTATION_SPEED : 0;
@@ -257,7 +265,6 @@ export default function ProjectsSlider() {
     return () => cancelAnimationFrame(rafId);
   }, [viewMode, updateCardsLayout]);
 
-  // Smoothly rotate a specific project index to the foreground
   const rotateToProject = useCallback(
     (index: number) => {
       velocityRef.current = 0;
@@ -284,7 +291,6 @@ export default function ProjectsSlider() {
     rotateToProject(prevIdx);
   }, [count, rotateToProject]);
 
-  // Pointer Events for mouse & touch dragging with capture
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if ((e.target as HTMLElement).closest("a, button")) return;
 
@@ -299,7 +305,7 @@ export default function ProjectsSlider() {
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
     } catch {
-      // Ignore if pointer capture is unsupported
+      // Ignore
     }
   };
 
@@ -340,7 +346,6 @@ export default function ProjectsSlider() {
       // Ignore
     }
 
-    // Clamp release velocity for controlled momentum
     velocityRef.current = Math.max(
       -MAX_RELEASE_VELOCITY,
       Math.min(MAX_RELEASE_VELOCITY, velocityRef.current)
@@ -492,8 +497,8 @@ export default function ProjectsSlider() {
             >
               <div
                 ref={stageRef}
-                style={{ transformStyle: "preserve-3d", perspective: "1400px" }}
-                className="relative mx-auto h-[230px] sm:h-[310px] md:h-[360px] lg:h-[420px] w-full flex items-center justify-center"
+                style={{ transformStyle: "preserve-3d", perspective: "1450px" }}
+                className="relative mx-auto h-[230px] sm:h-[310px] md:h-[350px] lg:h-[400px] w-full flex items-center justify-center"
               >
                 {projectsData.map((project, idx) => {
                   const isCenter = idx === activeIndex;
@@ -507,7 +512,7 @@ export default function ProjectsSlider() {
                         if (dragMovedRef.current) return;
                         rotateToProject(idx);
                       }}
-                      className={`absolute w-[74%] sm:w-[62%] md:w-[54%] lg:w-[48%] max-w-[580px] aspect-[16/10] rounded-xl overflow-hidden border bg-theme-surface shadow-md transition-[border-color] duration-200 will-change-transform ${
+                      className={`absolute w-[68%] sm:w-[56%] md:w-[46%] lg:w-[42%] max-w-[510px] aspect-[16/10] rounded-xl overflow-hidden border bg-theme-surface shadow-md transition-[border-color] duration-200 will-change-transform ${
                         isCenter
                           ? "border-theme-borderStrong"
                           : "border-theme-border hover:border-theme-borderStrong"
@@ -518,7 +523,7 @@ export default function ProjectsSlider() {
                         alt={`${project.title} application screenshot`}
                         fill
                         priority={idx === 0}
-                        sizes="(max-width: 767px) 80vw, (max-width: 1023px) 55vw, 580px"
+                        sizes="(max-width: 767px) 80vw, (max-width: 1023px) 52vw, 540px"
                         className="object-cover object-top pointer-events-none"
                         draggable={false}
                       />
@@ -535,14 +540,18 @@ export default function ProjectsSlider() {
                 className="tab-fade-slide grid grid-cols-1 lg:grid-cols-12 gap-6 items-start min-h-[116px]"
               >
                 <div className="lg:col-span-7">
-                  <div className="flex items-center gap-3 mb-2">
+                  <div className="flex flex-wrap items-center gap-3 mb-2">
                     <span className="text-xs font-mono text-[var(--accent-color)]">
                       0{activeIndex + 1} / 0{count}
                     </span>
-                    <h3 className="font-sans font-semibold text-2xl sm:text-[26px] text-theme-text tracking-tight">
-                      {activeProject.title}
-                    </h3>
+                    <span className="text-xs font-mono text-theme-muted">
+                      {activeProject.category}
+                    </span>
                   </div>
+
+                  <h3 className="font-sans font-semibold text-2xl sm:text-[26px] text-theme-text tracking-tight mb-2">
+                    {activeProject.title}
+                  </h3>
 
                   <p className="text-sm sm:text-base text-theme-secondary leading-relaxed max-w-2xl">
                     {activeProject.description}
@@ -562,25 +571,38 @@ export default function ProjectsSlider() {
                   </div>
 
                   <div className="flex items-center gap-6">
-                    <a
-                      href={activeProject.liveUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group/link link-underline inline-flex items-center gap-1.5 min-h-[40px] text-sm font-medium text-theme-text hover:text-[var(--accent-color)] transition-colors duration-150"
-                    >
-                      <span>Live Demo</span>
-                      <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5" />
-                    </a>
+                    {activeProject.liveUrl ? (
+                      <a
+                        href={activeProject.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group/link link-underline inline-flex items-center gap-1.5 min-h-[40px] text-sm font-medium text-theme-text hover:text-[var(--accent-color)] transition-colors duration-150"
+                      >
+                        <span>Live Demo</span>
+                        <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5" />
+                      </a>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setPreviewProject(activeProject)}
+                        className="link-underline inline-flex items-center gap-1.5 min-h-[40px] text-sm font-medium text-theme-text hover:text-[var(--accent-color)] transition-colors duration-150"
+                      >
+                        <Eye className="w-4 h-4" />
+                        <span>View preview</span>
+                      </button>
+                    )}
 
-                    <a
-                      href={activeProject.githubUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="link-underline inline-flex items-center gap-1.5 min-h-[40px] text-sm font-medium text-theme-secondary hover:text-theme-text transition-colors duration-150"
-                    >
-                      <GitHubIcon className="w-4 h-4" />
-                      <span>GitHub</span>
-                    </a>
+                    {activeProject.githubUrl && (
+                      <a
+                        href={activeProject.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="link-underline inline-flex items-center gap-1.5 min-h-[40px] text-sm font-medium text-theme-secondary hover:text-theme-text transition-colors duration-150"
+                      >
+                        <GitHubIcon className="w-4 h-4" />
+                        <span>GitHub</span>
+                      </a>
+                    )}
                   </div>
                 </div>
               </div>
@@ -618,11 +640,65 @@ export default function ProjectsSlider() {
           /* Grid Mode: 3 per row on desktop */
           <div className="tab-fade-slide grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {projectsData.map((project) => (
-              <ProjectCard key={project.id} project={project} />
+              <ProjectCard
+                key={project.id}
+                project={project}
+                onPreview={(proj) => setPreviewProject(proj)}
+              />
             ))}
           </div>
         )}
       </SectionReveal>
+
+      {/* Accessible Image Preview Dialog (for projects without a public live URL) */}
+      {previewProject && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${previewProject.title} preview`}
+          onClick={() => setPreviewProject(null)}
+          className="fixed inset-0 z-[70] bg-black/75 flex items-center justify-center p-4 sm:p-6"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-4xl rounded-xl bg-theme-surface border border-theme-border shadow-xl overflow-hidden"
+          >
+            <div className="px-5 py-3.5 border-b border-theme-border flex items-center justify-between gap-4">
+              <div>
+                <p className="text-[11px] font-mono uppercase tracking-wider text-[var(--accent-color)]">
+                  {previewProject.category}
+                </p>
+                <h3 className="font-sans font-semibold text-base sm:text-lg text-theme-text">
+                  {previewProject.title}
+                </h3>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setPreviewProject(null)}
+                aria-label="Close preview"
+                className="inline-flex items-center justify-center w-9 h-9 rounded-md border border-theme-border bg-theme-elevated text-theme-secondary hover:text-theme-text hover:border-theme-borderStrong transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="relative aspect-[16/10] w-full bg-theme-elevated">
+              <Image
+                src={previewProject.image}
+                alt={`${previewProject.title} full UI screenshot`}
+                fill
+                sizes="(max-width: 1024px) 100vw, 896px"
+                className="object-contain"
+              />
+            </div>
+
+            <div className="px-5 py-3.5 border-t border-theme-border text-xs sm:text-sm text-theme-secondary">
+              {previewProject.description}
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
