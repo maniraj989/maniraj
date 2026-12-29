@@ -37,7 +37,7 @@ export default function Hero() {
           <div className="flex flex-col justify-center min-w-0">
             <div
               className="hero-anim-fade inline-flex items-center gap-2 mb-6"
-              style={{ animationDelay: "80ms" }}
+              style={{ animationDelay: "0ms" }}
             >
               <span className="w-2 h-2 rounded-sm bg-emerald-500 shrink-0" aria-hidden="true" />
               <span className="text-[11px] font-mono tracking-[0.18em] uppercase text-theme-secondary">
@@ -49,7 +49,7 @@ export default function Hero() {
               <span className="block overflow-hidden pb-[0.06em] -mb-[0.06em]">
                 <span
                   className="hero-mask-up block"
-                  style={{ animationDelay: "160ms" }}
+                  style={{ animationDelay: "0ms" }}
                 >
                   Maniraj
                 </span>
@@ -57,12 +57,12 @@ export default function Hero() {
               <span className="block overflow-hidden pb-[0.08em] -mb-[0.08em] pr-[0.04em]">
                 <span
                   className="hero-mask-up inline-block italic"
-                  style={{ animationDelay: "280ms" }}
+                  style={{ animationDelay: "90ms" }}
                 >
                   Sharma
                   <span
                     className="hero-period-pop inline-block not-italic text-[var(--accent-color)]"
-                    style={{ animationDelay: "480ms" }}
+                    style={{ animationDelay: "240ms" }}
                   >
                     .
                   </span>
@@ -72,21 +72,21 @@ export default function Hero() {
 
             <p
               className="hero-anim-up mt-7 mb-4 text-xs font-mono font-semibold tracking-[0.2em] text-theme-secondary uppercase"
-              style={{ animationDelay: "440ms" }}
+              style={{ animationDelay: "120ms" }}
             >
               FULL-STACK DEVELOPER · BACKEND &amp; SOFTWARE ENGINEERING
             </p>
 
             <p
               className="hero-anim-up text-theme-secondary text-base sm:text-[17px] leading-relaxed max-w-lg mb-8"
-              style={{ animationDelay: "540ms" }}
+              style={{ animationDelay: "160ms" }}
             >
               Building practical web applications, business systems, and backend services with clean architecture, responsive interfaces, and reliable engineering.
             </p>
 
             <div
               className="hero-anim-up flex flex-wrap items-center gap-3.5 sm:gap-4"
-              style={{ animationDelay: "640ms" }}
+              style={{ animationDelay: "220ms" }}
             >
               <MagneticWrapper maxOffset={3.5}>
                 <a
@@ -140,7 +140,7 @@ export default function Hero() {
           {/* Right Column (~45%): Interactive 3D Developer Code Editor */}
           <div
             className="hero-anim-right w-full min-w-0"
-            style={{ animationDelay: "420ms" }}
+            style={{ animationDelay: "200ms" }}
           >
             <CodeVisual />
           </div>

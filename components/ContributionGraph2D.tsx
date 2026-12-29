@@ -75,6 +75,7 @@ export default function ContributionGraph2D({
                     <button
                       key={`${day.date}-${dIdx}`}
                       type="button"
+                      role="gridcell"
                       onMouseEnter={() => onSelectDay(day)}
                       onFocus={() => onSelectDay(day)}
                       onClick={() => onSelectDay(day)}

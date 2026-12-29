@@ -407,11 +407,10 @@ export default function ProjectsSlider() {
                 type="button"
                 onClick={() => setViewMode("gallery")}
                 aria-pressed={viewMode === "gallery"}
-                className={`inline-flex items-center gap-1.5 px-3 h-8 rounded text-xs font-medium transition-colors duration-150 ${
-                  viewMode === "gallery"
+                className={`inline-flex items-center gap-1.5 px-3 h-8 rounded text-xs font-medium transition-colors duration-150 ${viewMode === "gallery"
                     ? "bg-theme-elevated text-theme-text shadow-xs"
                     : "text-theme-secondary hover:text-theme-text"
-                }`}
+                  }`}
               >
                 <Layers className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Gallery</span>
@@ -420,11 +419,10 @@ export default function ProjectsSlider() {
                 type="button"
                 onClick={() => setViewMode("grid")}
                 aria-pressed={viewMode === "grid"}
-                className={`inline-flex items-center gap-1.5 px-3 h-8 rounded text-xs font-medium transition-colors duration-150 ${
-                  viewMode === "grid"
+                className={`inline-flex items-center gap-1.5 px-3 h-8 rounded text-xs font-medium transition-colors duration-150 ${viewMode === "grid"
                     ? "bg-theme-elevated text-theme-text shadow-xs"
                     : "text-theme-secondary hover:text-theme-text"
-                }`}
+                  }`}
               >
                 <LayoutGrid className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Grid</span>
@@ -491,9 +489,8 @@ export default function ProjectsSlider() {
               onPointerMove={handlePointerMove}
               onPointerUp={handlePointerUp}
               onPointerCancel={handlePointerUp}
-              className={`relative select-none touch-pan-y focus:outline-none ${
-                isDragging ? "cursor-grabbing" : "cursor-grab"
-              }`}
+              className={`relative select-none touch-pan-y focus:outline-none ${isDragging ? "cursor-grabbing" : "cursor-grab"
+                }`}
             >
               <div
                 ref={stageRef}
@@ -512,17 +509,15 @@ export default function ProjectsSlider() {
                         if (dragMovedRef.current) return;
                         rotateToProject(idx);
                       }}
-                      className={`absolute w-[76%] sm:w-[58%] md:w-[46%] lg:w-[42%] max-w-[510px] aspect-[16/10] rounded-xl overflow-hidden border bg-theme-surface shadow-md transition-[border-color] duration-200 will-change-transform ${
-                        isCenter
+                      className={`absolute w-[76%] sm:w-[58%] md:w-[46%] lg:w-[42%] max-w-[510px] aspect-[16/10] rounded-xl overflow-hidden border bg-theme-surface shadow-md transition-[border-color] duration-200 will-change-transform ${isCenter
                           ? "border-theme-borderStrong"
                           : "border-theme-border hover:border-theme-borderStrong"
-                      }`}
+                        }`}
                     >
                       <Image
                         src={project.image}
                         alt={`${project.title} application screenshot`}
                         fill
-                        priority={idx === 0}
                         sizes="(max-width: 767px) 80vw, (max-width: 1023px) 52vw, 540px"
                         className="object-cover object-top pointer-events-none"
                         draggable={false}
@@ -620,11 +615,10 @@ export default function ProjectsSlider() {
                         aria-selected={isActive}
                         aria-label={`Rotate to ${project.title}`}
                         onClick={() => rotateToProject(idx)}
-                        className={`h-1.5 rounded-sm transition-all duration-300 ${
-                          isActive
+                        className={`h-1.5 rounded-sm transition-all duration-300 ${isActive
                             ? "w-8 bg-[var(--accent-color)]"
                             : "w-3 bg-theme-borderStrong/60 hover:bg-theme-borderStrong"
-                        }`}
+                          }`}
                       />
                     );
                   })}

@@ -1,6 +1,15 @@
+import dynamic from "next/dynamic";
 import SectionReveal from "./SectionReveal";
 import { SkillIcon } from "./SkillIcon";
-import TechnologyOrbit from "./TechnologyOrbit";
+
+const TechnologyOrbit = dynamic(() => import("./TechnologyOrbit"), {
+  loading: () => (
+    <div
+      className="w-full h-[290px] sm:h-[360px] lg:h-[440px] rounded-xl border border-theme-border bg-theme-surface"
+      aria-hidden="true"
+    />
+  ),
+});
 
 interface SkillItem {
   name: string;

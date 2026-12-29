@@ -21,8 +21,31 @@ export const metadata: Metadata = {
 };
 
 export default function ResumePage() {
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Home",
+        item: "https://www.manirajsharma.com.np/",
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Resume",
+        item: "https://www.manirajsharma.com.np/resume",
+      },
+    ],
+  };
+
   return (
     <div className="min-h-screen bg-theme-bg text-theme-text transition-colors duration-300 py-12 sm:py-16">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
       <div className="max-w-4xl mx-auto px-4 sm:px-8">
         {/* Navigation & Action Bar */}
         <div className="flex flex-wrap items-center justify-between gap-3 pb-6 sm:pb-8 mb-8 sm:mb-10 border-b border-theme-border">

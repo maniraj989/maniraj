@@ -1,13 +1,15 @@
+import dynamic from "next/dynamic";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
-import ProjectsSlider from "@/components/ProjectsSlider";
 import About from "@/components/About";
 import ExperienceEducation from "@/components/ExperienceEducation";
-import ToolsGrid from "@/components/ToolsGrid";
-import GithubActivity from "@/components/GithubActivity";
-import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 import BackToTop from "@/components/BackToTop";
+
+const ProjectsSlider = dynamic(() => import("@/components/ProjectsSlider"));
+const ToolsGrid = dynamic(() => import("@/components/ToolsGrid"));
+const GithubActivity = dynamic(() => import("@/components/GithubActivity"));
+const Contact = dynamic(() => import("@/components/Contact"));
 
 export default function Home() {
   return (

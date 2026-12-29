@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { Pause, Play, RotateCcw, ZoomIn, ZoomOut } from "lucide-react";
 import {
   ContributionMetrics,
@@ -11,7 +12,19 @@ import {
 } from "@/lib/github";
 import ContributionStats from "./ContributionStats";
 import ContributionGraph2D from "./ContributionGraph2D";
-import ContributionGraph3D, { ContributionGraph3DHandle } from "./ContributionGraph3D";
+import type { ContributionGraph3DHandle } from "./ContributionGraph3D";
+
+const ContributionGraph3D = dynamic(() => import("./ContributionGraph3D"), {
+  ssr: false,
+  loading: () => (
+    <div
+      className="w-full h-[220px] sm:h-[280px] lg:h-[320px] flex items-center justify-center text-xs font-mono text-theme-muted"
+      aria-hidden="true"
+    >
+      Loading 3D visualization...
+    </div>
+  ),
+});
 
 type GraphMode = "2d" | "3d";
 const STORAGE_KEY = "mani-github-graph-mode";
@@ -181,11 +194,10 @@ export default function GithubContributionGraph({
               type="button"
               onClick={() => handleModeChange("2d")}
               aria-pressed={graphMode === "2d"}
-              className={`px-3 sm:px-2.5 h-8 sm:h-6 rounded text-xs sm:text-[11px] font-mono font-medium transition-colors duration-150 ${
-                graphMode === "2d"
+              className={`px-3 sm:px-2.5 h-8 sm:h-6 rounded text-xs sm:text-[11px] font-mono font-medium transition-colors duration-150 ${graphMode === "2d"
                   ? "bg-[var(--accent-color)] text-white shadow-xs"
                   : "text-theme-secondary hover:text-theme-text"
-              }`}
+                }`}
             >
               2D
             </button>
@@ -193,11 +205,10 @@ export default function GithubContributionGraph({
               type="button"
               onClick={() => handleModeChange("3d")}
               aria-pressed={graphMode === "3d"}
-              className={`px-3 sm:px-2.5 h-8 sm:h-6 rounded text-xs sm:text-[11px] font-mono font-medium transition-colors duration-150 ${
-                graphMode === "3d"
+              className={`px-3 sm:px-2.5 h-8 sm:h-6 rounded text-xs sm:text-[11px] font-mono font-medium transition-colors duration-150 ${graphMode === "3d"
                   ? "bg-[var(--accent-color)] text-white shadow-xs"
                   : "text-theme-secondary hover:text-theme-text"
-              }`}
+                }`}
             >
               3D
             </button>
