@@ -15,8 +15,9 @@ import { projectsData } from "@/data/projects";
 import ProjectCard from "./ProjectCard";
 import SectionReveal from "./SectionReveal";
 
-const AUTOPLAY_INTERVAL_MS = 4000;
-const CAROUSEL_DURATION_MS = 700;
+const BASE_ROTATION_SPEED = (2 * Math.PI) / 30; // ~1 full revolution every 30s
+const MAX_RELEASE_VELOCITY = 4.2; // rad/s
+const DAMPING_PER_FRAME = 0.94; // per 60fps reference frame
 
 function GitHubIcon({ className }: { className?: string }) {
   return (
@@ -30,207 +31,329 @@ function GitHubIcon({ className }: { className?: string }) {
   );
 }
 
-function getCircularOffset(index: number, activeIndex: number, total: number): number {
-  let diff = (index - activeIndex) % total;
-  if (diff < 0) diff += total;
-  if (diff > total / 2) diff -= total;
-  return diff;
+function normalizeAngle(angle: number): number {
+  let a = angle % (2 * Math.PI);
+  if (a > Math.PI) a -= 2 * Math.PI;
+  if (a < -Math.PI) a += 2 * Math.PI;
+  return a;
 }
-
-type ViewportSize = "mobile" | "tablet" | "desktop";
 
 export default function ProjectsSlider() {
   const count = projectsData.length;
+  const angleStep = (2 * Math.PI) / count;
 
   const [viewMode, setViewMode] = useState<"gallery" | "grid">("gallery");
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
-  const [isHovered, setIsHovered] = useState(false);
-  const [isFocused, setIsFocused] = useState(false);
-  const [isInView, setIsInView] = useState(true);
-  const [isTabVisible, setIsTabVisible] = useState(true);
+  const [isDragging, setIsDragging] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
-  const [viewport, setViewport] = useState<ViewportSize>("desktop");
 
+  // Refs for high-frequency animation state (zero per-frame React re-renders)
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
-  const centerTiltRef = useRef<HTMLDivElement>(null);
-  const dragStartX = useRef<number | null>(null);
-  const isDraggingRef = useRef(false);
+  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
 
-  // Detect reduced motion & responsive breakpoint
+  const rotationRef = useRef(0);
+  const velocityRef = useRef(0);
+  const autoSpeedRef = useRef(BASE_ROTATION_SPEED);
+  const targetRotationRef = useRef<number | null>(null);
+  const activeIndexRef = useRef(0);
+
+  const radiusRef = useRef(320);
+  const viewportModeRef = useRef<"mobile" | "tablet" | "desktop">("desktop");
+
+  const isPausedRef = useRef(false);
+  const isHoveredRef = useRef(false);
+  const isFocusedRef = useRef(false);
+  const isInViewRef = useRef(true);
+  const isTabVisibleRef = useRef(true);
+  const reducedMotionRef = useRef(false);
+
+  // Pointer drag tracking
+  const pointerDownRef = useRef(false);
+  const dragMovedRef = useRef(false);
+  const startXRef = useRef(0);
+  const lastXRef = useRef(0);
+  const lastPointerTimeRef = useRef(0);
+
   useEffect(() => {
-    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setPrefersReducedMotion(mediaQuery.matches);
-    const handleMotionChange = (e: MediaQueryListEvent) => setPrefersReducedMotion(e.matches);
-    mediaQuery.addEventListener("change", handleMotionChange);
+    isPausedRef.current = isPaused;
+  }, [isPaused]);
 
-    const updateViewport = () => {
-      const w = window.innerWidth;
-      if (w < 768) setViewport("mobile");
-      else if (w < 1024) setViewport("tablet");
-      else setViewport("desktop");
-    };
-    updateViewport();
-    window.addEventListener("resize", updateViewport, { passive: true });
+  // Apply 3D circular transforms directly to card DOM nodes
+  const updateCardsLayout = useCallback(() => {
+    const rotation = rotationRef.current;
+    const radius = radiusRef.current;
+    const mode = viewportModeRef.current;
 
-    return () => {
-      mediaQuery.removeEventListener("change", handleMotionChange);
-      window.removeEventListener("resize", updateViewport);
-    };
-  }, []);
+    const maxTiltDeg = mode === "desktop" ? 26 : mode === "tablet" ? 18 : 10;
+    const minScale = mode === "mobile" ? 0.72 : 0.62;
 
-  // Pause autoplay when section is offscreen
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el || typeof IntersectionObserver === "undefined") return;
+    let closestIdx = 0;
+    let maxCos = -Infinity;
 
-    const observer = new IntersectionObserver(
-      ([entry]) => setIsInView(entry.isIntersecting),
-      { threshold: 0.15 }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
+    for (let i = 0; i < count; i++) {
+      const cardEl = cardRefs.current[i];
+      const theta = rotation + i * angleStep;
+      const cosVal = Math.cos(theta);
+      const sinVal = Math.sin(theta);
 
-  // Pause autoplay when browser tab is inactive
-  useEffect(() => {
-    const handleVisibility = () => {
-      setIsTabVisible(document.visibilityState === "visible");
-    };
-    handleVisibility();
-    document.addEventListener("visibilitychange", handleVisibility);
-    return () => document.removeEventListener("visibilitychange", handleVisibility);
-  }, []);
+      if (cosVal > maxCos) {
+        maxCos = cosVal;
+        closestIdx = i;
+      }
 
-  // Subtle 3D tilt (max 3deg) + elevation on active center card (desktop fine pointer only)
-  useEffect(() => {
-    const isFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-    if (prefersReducedMotion || !isFinePointer || viewport !== "desktop" || viewMode !== "gallery") {
-      return;
+      if (!cardEl) continue;
+
+      const x = sinVal * radius;
+      const z = cosVal * radius;
+      const depth = (cosVal + 1) / 2; // 0 (rear) -> 1 (front)
+
+      const scale = minScale + (1 - minScale) * depth;
+      const opacity = 0.28 + 0.72 * Math.pow(depth, 1.35);
+      const rotateY = mode === "mobile" ? -sinVal * maxTiltDeg * 0.5 : -sinVal * maxTiltDeg;
+      const zIndex = Math.round(depth * 100);
+
+      cardEl.style.transform = `translate3d(${x.toFixed(2)}px, 0px, ${z.toFixed(2)}px) rotateY(${rotateY.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
+      cardEl.style.opacity = opacity.toFixed(3);
+      cardEl.style.zIndex = String(zIndex);
     }
 
-    const card = centerTiltRef.current;
-    if (!card) return;
-
-    let rafId: number | null = null;
-    let rotX = 0;
-    let rotY = 0;
-
-    const applyTilt = () => {
-      rafId = null;
-      card.style.transform = `perspective(1400px) translate3d(0, -4px, 0) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
-    };
-
-    const handleMouseMove = (e: MouseEvent) => {
-      const rect = card.getBoundingClientRect();
-      const x = (e.clientX - rect.left) / rect.width - 0.5;
-      const y = (e.clientY - rect.top) / rect.height - 0.5;
-      rotY = x * 6; // max ±3deg
-      rotX = -y * 6; // max ±3deg
-      if (rafId === null) {
-        rafId = requestAnimationFrame(applyTilt);
-      }
-    };
-
-    const handleMouseLeave = () => {
-      rotX = 0;
-      rotY = 0;
-      if (rafId !== null) {
-        cancelAnimationFrame(rafId);
-        rafId = null;
-      }
-      card.style.transform = "perspective(1400px) translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg)";
-    };
-
-    card.addEventListener("mousemove", handleMouseMove, { passive: true });
-    card.addEventListener("mouseleave", handleMouseLeave, { passive: true });
-
-    return () => {
-      card.removeEventListener("mousemove", handleMouseMove);
-      card.removeEventListener("mouseleave", handleMouseLeave);
-      if (rafId !== null) cancelAnimationFrame(rafId);
-    };
-  }, [activeIndex, prefersReducedMotion, viewport, viewMode]);
-
-  // Subtle mouse-responsive perspective on 3D stage (desktop only)
-  useEffect(() => {
-    const isFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-    if (prefersReducedMotion || !isFinePointer || viewport !== "desktop" || viewMode !== "gallery") {
-      return;
+    if (closestIdx !== activeIndexRef.current) {
+      activeIndexRef.current = closestIdx;
+      setActiveIndex(closestIdx);
     }
+  }, [angleStep, count]);
 
+  // Responsive radius & perspective via ResizeObserver
+  useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
 
-    let rafId: number | null = null;
-    let rotX = 0;
-    let rotY = 0;
-
-    const applyPerspective = () => {
-      rafId = null;
-      stage.style.transform = `perspective(1400px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
-    };
-
-    const handleMouseMove = (e: MouseEvent) => {
-      const rect = stage.getBoundingClientRect();
-      const x = (e.clientX - rect.left) / rect.width - 0.5;
-      const y = (e.clientY - rect.top) / rect.height - 0.5;
-      rotY = x * 3; // subtle ±1.5deg
-      rotX = -y * 2; // subtle ±1deg
-      if (rafId === null) {
-        rafId = requestAnimationFrame(applyPerspective);
+    const updateGeometry = (width: number) => {
+      if (width < 640) {
+        viewportModeRef.current = "mobile";
+        radiusRef.current = Math.min(155, width * 0.4);
+        stage.style.perspective = "900px";
+      } else if (width < 1024) {
+        viewportModeRef.current = "tablet";
+        radiusRef.current = Math.min(250, width * 0.3);
+        stage.style.perspective = "1150px";
+      } else {
+        viewportModeRef.current = "desktop";
+        radiusRef.current = Math.min(350, width * 0.29);
+        stage.style.perspective = "1400px";
       }
+      updateCardsLayout();
     };
 
-    const handleMouseLeave = () => {
-      rotX = 0;
-      rotY = 0;
-      if (rafId !== null) {
-        cancelAnimationFrame(rafId);
-        rafId = null;
-      }
-      stage.style.transform = "perspective(1400px) rotateX(0deg) rotateY(0deg)";
-    };
+    updateGeometry(stage.clientWidth);
 
-    stage.addEventListener("mousemove", handleMouseMove, { passive: true });
-    stage.addEventListener("mouseleave", handleMouseLeave, { passive: true });
+    if (typeof ResizeObserver !== "undefined") {
+      const ro = new ResizeObserver((entries) => {
+        for (const entry of entries) {
+          updateGeometry(entry.contentRect.width);
+        }
+      });
+      ro.observe(stage);
+      return () => ro.disconnect();
+    }
+  }, [updateCardsLayout, viewMode]);
 
-    return () => {
-      stage.removeEventListener("mousemove", handleMouseMove);
-      stage.removeEventListener("mouseleave", handleMouseLeave);
-      if (rafId !== null) cancelAnimationFrame(rafId);
-    };
-  }, [prefersReducedMotion, viewport, viewMode]);
-
-  const goNext = useCallback(() => {
-    setActiveIndex((prev) => (prev + 1) % count);
-  }, [count]);
-
-  const goPrev = useCallback(() => {
-    setActiveIndex((prev) => (prev - 1 + count) % count);
-  }, [count]);
-
-  // Autoplay every 4 seconds in Gallery mode when active, visible, and not paused
+  // Reduced motion preference
   useEffect(() => {
-    if (
-      viewMode !== "gallery" ||
-      isPaused ||
-      isHovered ||
-      isFocused ||
-      !isInView ||
-      !isTabVisible ||
-      prefersReducedMotion
-    ) {
-      return;
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    reducedMotionRef.current = mq.matches;
+    setPrefersReducedMotion(mq.matches);
+
+    const handleChange = (e: MediaQueryListEvent) => {
+      reducedMotionRef.current = e.matches;
+      setPrefersReducedMotion(e.matches);
+    };
+    mq.addEventListener("change", handleChange);
+    return () => mq.removeEventListener("change", handleChange);
+  }, []);
+
+  // IntersectionObserver & visibilitychange to pause rAF when offscreen or tab inactive
+  useEffect(() => {
+    const el = sectionRef.current;
+    let observer: IntersectionObserver | null = null;
+
+    if (el && typeof IntersectionObserver !== "undefined") {
+      observer = new IntersectionObserver(
+        ([entry]) => {
+          isInViewRef.current = entry.isIntersecting;
+        },
+        { threshold: 0.08 }
+      );
+      observer.observe(el);
     }
 
-    const timer = setInterval(() => {
-      goNext();
-    }, AUTOPLAY_INTERVAL_MS);
+    const handleVisibility = () => {
+      isTabVisibleRef.current = document.visibilityState === "visible";
+    };
+    handleVisibility();
+    document.addEventListener("visibilitychange", handleVisibility);
 
-    return () => clearInterval(timer);
-  }, [viewMode, isPaused, isHovered, isFocused, isInView, isTabVisible, prefersReducedMotion, goNext]);
+    return () => {
+      if (observer) observer.disconnect();
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
+  }, []);
+
+  // Continuous requestAnimationFrame loop
+  useEffect(() => {
+    if (viewMode !== "gallery") return;
+
+    updateCardsLayout();
+
+    let rafId: number;
+    let lastTime = performance.now();
+
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+      lastTime = now;
+
+      const canRun = isInViewRef.current && isTabVisibleRef.current;
+
+      if (canRun && !pointerDownRef.current) {
+        if (targetRotationRef.current !== null) {
+          // Smoothly rotate toward target project
+          const diff = targetRotationRef.current - rotationRef.current;
+          if (Math.abs(diff) < 0.002 || reducedMotionRef.current) {
+            rotationRef.current = targetRotationRef.current;
+            targetRotationRef.current = null;
+          } else {
+            rotationRef.current += diff * (1 - Math.exp(-7 * dt));
+          }
+          updateCardsLayout();
+        } else if (Math.abs(velocityRef.current) > 0.003 && !reducedMotionRef.current) {
+          // Momentum & damping after drag release
+          rotationRef.current += velocityRef.current * dt;
+          velocityRef.current *= Math.pow(DAMPING_PER_FRAME, dt * 60);
+          if (Math.abs(velocityRef.current) <= 0.003) {
+            velocityRef.current = 0;
+          }
+          updateCardsLayout();
+        } else if (!reducedMotionRef.current) {
+          // Continuous automatic rotation (slowed/paused smoothly when hovered, focused, or manually paused)
+          const shouldRotate =
+            !isPausedRef.current && !isHoveredRef.current && !isFocusedRef.current;
+          const targetAutoSpeed = shouldRotate ? BASE_ROTATION_SPEED : 0;
+          autoSpeedRef.current +=
+            (targetAutoSpeed - autoSpeedRef.current) * (1 - Math.exp(-4.5 * dt));
+
+          if (Math.abs(autoSpeedRef.current) > 0.0001) {
+            rotationRef.current += autoSpeedRef.current * dt;
+            updateCardsLayout();
+          }
+        }
+      }
+
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [viewMode, updateCardsLayout]);
+
+  // Smoothly rotate a specific project index to the foreground
+  const rotateToProject = useCallback(
+    (index: number) => {
+      velocityRef.current = 0;
+      const current = rotationRef.current;
+      const desiredMod = -index * angleStep;
+      const delta = normalizeAngle(desiredMod - current);
+      if (reducedMotionRef.current) {
+        rotationRef.current = current + delta;
+        updateCardsLayout();
+      } else {
+        targetRotationRef.current = current + delta;
+      }
+    },
+    [angleStep, updateCardsLayout]
+  );
+
+  const goNext = useCallback(() => {
+    const nextIdx = (activeIndexRef.current + 1) % count;
+    rotateToProject(nextIdx);
+  }, [count, rotateToProject]);
+
+  const goPrev = useCallback(() => {
+    const prevIdx = (activeIndexRef.current - 1 + count) % count;
+    rotateToProject(prevIdx);
+  }, [count, rotateToProject]);
+
+  // Pointer Events for mouse & touch dragging with capture
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest("a, button")) return;
+
+    pointerDownRef.current = true;
+    dragMovedRef.current = false;
+    startXRef.current = e.clientX;
+    lastXRef.current = e.clientX;
+    lastPointerTimeRef.current = performance.now();
+    targetRotationRef.current = null;
+    velocityRef.current = 0;
+
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore if pointer capture is unsupported
+    }
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!pointerDownRef.current) return;
+
+    const now = performance.now();
+    const dx = e.clientX - lastXRef.current;
+    const dt = Math.max(0.004, (now - lastPointerTimeRef.current) / 1000);
+
+    if (Math.abs(e.clientX - startXRef.current) > 6 && !dragMovedRef.current) {
+      dragMovedRef.current = true;
+      setIsDragging(true);
+    }
+
+    const sensitivity = Math.max(190, radiusRef.current * 1.15);
+    const deltaTheta = dx / sensitivity;
+    rotationRef.current += deltaTheta;
+
+    const instantVelocity = deltaTheta / dt;
+    velocityRef.current = velocityRef.current * 0.55 + instantVelocity * 0.45;
+
+    lastXRef.current = e.clientX;
+    lastPointerTimeRef.current = now;
+    updateCardsLayout();
+  };
+
+  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!pointerDownRef.current) return;
+    pointerDownRef.current = false;
+    setIsDragging(false);
+
+    try {
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      }
+    } catch {
+      // Ignore
+    }
+
+    // Clamp release velocity for controlled momentum
+    velocityRef.current = Math.max(
+      -MAX_RELEASE_VELOCITY,
+      Math.min(MAX_RELEASE_VELOCITY, velocityRef.current)
+    );
+
+    if (!dragMovedRef.current) {
+      velocityRef.current = 0;
+    }
+
+    setTimeout(() => {
+      dragMovedRef.current = false;
+    }, 40);
+  };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowLeft") {
@@ -244,105 +367,8 @@ export default function ProjectsSlider() {
 
   const handleBlur = (e: React.FocusEvent<HTMLDivElement>) => {
     if (!e.currentTarget.contains(e.relatedTarget as Node)) {
-      setIsFocused(false);
+      isFocusedRef.current = false;
     }
-  };
-
-  // Mouse drag & touch swipe handlers
-  const handlePointerDown = (e: React.PointerEvent) => {
-    if ((e.target as HTMLElement).closest("a, button")) return;
-    dragStartX.current = e.clientX;
-    isDraggingRef.current = false;
-  };
-
-  const handlePointerMove = (e: React.PointerEvent) => {
-    if (dragStartX.current === null) return;
-    if (Math.abs(e.clientX - dragStartX.current) > 10) {
-      isDraggingRef.current = true;
-    }
-  };
-
-  const handlePointerUp = (e: React.PointerEvent) => {
-    if (dragStartX.current === null) return;
-    const delta = dragStartX.current - e.clientX;
-    if (Math.abs(delta) > 45) {
-      if (delta > 0) goNext();
-      else goPrev();
-    }
-    dragStartX.current = null;
-    setTimeout(() => {
-      isDraggingRef.current = false;
-    }, 50);
-  };
-
-  const getCardStyle = (offset: number): React.CSSProperties => {
-    if (viewport === "mobile") {
-      if (offset === 0) {
-        return {
-          transform: "translate3d(0, 0, 0) scale(1)",
-          opacity: 1,
-          zIndex: 30,
-        };
-      }
-      if (offset === -1 || offset === 1) {
-        return {
-          transform: `translate3d(${offset * 86}%, 0, 0) scale(0.9)`,
-          opacity: 0.45,
-          zIndex: 20,
-        };
-      }
-      return {
-        transform: "translate3d(0, 0, 0) scale(0.8)",
-        opacity: 0,
-        zIndex: 10,
-        pointerEvents: "none",
-      };
-    }
-
-    if (viewport === "tablet") {
-      if (offset === 0) {
-        return {
-          transform: "translate3d(0, 0, 0) rotateY(0deg) scale(1)",
-          opacity: 1,
-          zIndex: 30,
-        };
-      }
-      if (offset === -1 || offset === 1) {
-        return {
-          transform: `translate3d(${offset * 46}%, 0, -90px) rotateY(${-offset * 13}deg) scale(0.88)`,
-          opacity: 0.72,
-          zIndex: 20,
-        };
-      }
-      return {
-        transform: "translate3d(0, 0, -180px) rotateY(0deg) scale(0.72)",
-        opacity: 0,
-        zIndex: 10,
-        pointerEvents: "none",
-      };
-    }
-
-    // Desktop full 3D coverflow
-    if (offset === 0) {
-      return {
-        transform: "translate3d(0, 0, 0) rotateY(0deg) scale(1)",
-        opacity: 1,
-        zIndex: 30,
-      };
-    }
-    if (offset === -1 || offset === 1) {
-      return {
-        transform: `translate3d(${offset * 56}%, 0, -140px) rotateY(${-offset * 16}deg) scale(0.88)`,
-        opacity: 0.78,
-        zIndex: 20,
-      };
-    }
-    return {
-      transform: "translate3d(0, 0, -260px) rotateY(0deg) scale(0.7)",
-      opacity: 0,
-      zIndex: 10,
-      pointerEvents: "none",
-    };
   };
 
   const activeProject = projectsData[activeIndex];
@@ -365,7 +391,7 @@ export default function ProjectsSlider() {
             </h2>
           </div>
 
-          {/* Discreet Gallery / Grid View Toggle & Carousel Controls */}
+          {/* Discreet Gallery / Grid View Toggle & Wheel Controls */}
           <div className="flex flex-wrap items-center gap-2.5">
             <div
               role="group"
@@ -425,9 +451,9 @@ export default function ProjectsSlider() {
                     type="button"
                     onClick={() => setIsPaused((prev) => !prev)}
                     className="inline-flex items-center justify-center w-10 h-10 rounded-md border border-theme-border bg-theme-surface text-theme-secondary shadow-xs hover:text-theme-text hover:border-theme-borderStrong hover:bg-theme-elevated transition-all duration-150"
-                    aria-label={isPaused ? "Play project gallery" : "Pause project gallery"}
+                    aria-label={isPaused ? "Resume auto-rotation" : "Pause auto-rotation"}
                     aria-pressed={isPaused}
-                    title={isPaused ? "Play autoplay" : "Pause autoplay"}
+                    title={isPaused ? "Resume rotation" : "Pause rotation"}
                   >
                     {isPaused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
                   </button>
@@ -439,103 +465,74 @@ export default function ProjectsSlider() {
 
         {viewMode === "gallery" ? (
           <div className="tab-fade-slide">
-            {/* 3D Perspective Coverflow Stage */}
+            {/* Continuous 3D Circular Stage */}
             <div
               role="region"
               aria-roledescription="carousel"
-              aria-label="Featured Projects 3D Gallery"
+              aria-label="Featured Projects 3D Circular Gallery"
               tabIndex={0}
               onKeyDown={handleKeyDown}
-              onMouseEnter={() => setIsHovered(true)}
-              onMouseLeave={() => setIsHovered(false)}
-              onFocus={() => setIsFocused(true)}
+              onMouseEnter={() => {
+                isHoveredRef.current = true;
+              }}
+              onMouseLeave={() => {
+                isHoveredRef.current = false;
+              }}
+              onFocus={() => {
+                isFocusedRef.current = true;
+              }}
               onBlur={handleBlur}
               onPointerDown={handlePointerDown}
               onPointerMove={handlePointerMove}
               onPointerUp={handlePointerUp}
               onPointerCancel={handlePointerUp}
-              className="relative select-none touch-pan-y focus:outline-none"
+              className={`relative select-none touch-pan-y focus:outline-none ${
+                isDragging ? "cursor-grabbing" : "cursor-grab"
+              }`}
             >
               <div
                 ref={stageRef}
-                style={{ perspective: "1400px", transformStyle: "preserve-3d" }}
-                className="relative mx-auto h-[230px] sm:h-[340px] md:h-[380px] lg:h-[440px] w-full flex items-center justify-center transition-transform duration-200 ease-out"
+                style={{ transformStyle: "preserve-3d", perspective: "1400px" }}
+                className="relative mx-auto h-[230px] sm:h-[310px] md:h-[360px] lg:h-[420px] w-full flex items-center justify-center"
               >
                 {projectsData.map((project, idx) => {
-                  const offset = getCircularOffset(idx, activeIndex, count);
-                  const isCenter = offset === 0;
-                  const isBack = Math.abs(offset) === 2;
-                  const cardStyle = getCardStyle(offset);
-
+                  const isCenter = idx === activeIndex;
                   return (
                     <div
                       key={project.id}
-                      aria-hidden={!isCenter}
+                      ref={(el) => {
+                        cardRefs.current[idx] = el;
+                      }}
                       onClick={() => {
-                        if (isDraggingRef.current) return;
-                        if (!isCenter && !isBack) {
-                          setActiveIndex(idx);
-                        }
+                        if (dragMovedRef.current) return;
+                        rotateToProject(idx);
                       }}
-                      style={{
-                        ...cardStyle,
-                        transitionDuration: prefersReducedMotion ? "0ms" : `${CAROUSEL_DURATION_MS}ms`,
-                        transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)",
-                      }}
-                      className={`absolute w-[84%] sm:w-[76%] md:w-[62%] lg:w-[58%] max-w-[700px] aspect-[16/10] transition-[transform,opacity] will-change-transform ${
-                        isCenter ? "" : "cursor-pointer"
+                      className={`absolute w-[74%] sm:w-[62%] md:w-[54%] lg:w-[48%] max-w-[580px] aspect-[16/10] rounded-xl overflow-hidden border bg-theme-surface shadow-md transition-[border-color] duration-200 will-change-transform ${
+                        isCenter
+                          ? "border-theme-borderStrong"
+                          : "border-theme-border hover:border-theme-borderStrong"
                       }`}
                     >
-                      {isCenter ? (
-                        <div
-                          ref={centerTiltRef}
-                          className="w-full h-full rounded-xl overflow-hidden border border-theme-borderStrong hover:border-[var(--accent-color)]/60 bg-theme-surface shadow-md hover:shadow-lg transition-[transform,border-color,box-shadow] duration-250 ease-out will-change-transform"
-                        >
-                          <a
-                            href={project.liveUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            tabIndex={0}
-                            onClick={(e) => {
-                              if (isDraggingRef.current) e.preventDefault();
-                            }}
-                            className="group block relative w-full h-full focus:outline-none"
-                            aria-label={`Open ${project.title} live demo`}
-                          >
-                            <Image
-                              src={project.image}
-                              alt={`${project.title} application screenshot`}
-                              fill
-                              priority={idx === 0}
-                              sizes="(max-width: 767px) 90vw, (max-width: 1023px) 65vw, 700px"
-                              className="object-cover object-top transition-transform duration-300 ease-out group-hover:scale-[1.03]"
-                              draggable={false}
-                            />
-                          </a>
-                        </div>
-                      ) : (
-                        <div className="relative w-full h-full rounded-xl overflow-hidden border border-theme-border hover:border-theme-borderStrong bg-theme-surface shadow-sm transition-colors duration-200">
-                          <Image
-                            src={project.image}
-                            alt={`${project.title} application screenshot`}
-                            fill
-                            sizes="(max-width: 767px) 80vw, 520px"
-                            className="object-cover object-top"
-                            draggable={false}
-                          />
-                        </div>
-                      )}
+                      <Image
+                        src={project.image}
+                        alt={`${project.title} application screenshot`}
+                        fill
+                        priority={idx === 0}
+                        sizes="(max-width: 767px) 80vw, (max-width: 1023px) 55vw, 580px"
+                        className="object-cover object-top pointer-events-none"
+                        draggable={false}
+                      />
                     </div>
                   );
                 })}
               </div>
             </div>
 
-            {/* Active Project Details Below Carousel */}
+            {/* Active Foreground Project Details */}
             <div className="mt-8 pt-7 border-t border-theme-border">
               <div
                 key={activeProject.id}
-                className="tab-fade-slide grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
+                className="tab-fade-slide grid grid-cols-1 lg:grid-cols-12 gap-6 items-start min-h-[116px]"
               >
                 <div className="lg:col-span-7">
                   <div className="flex items-center gap-3 mb-2">
@@ -588,31 +585,37 @@ export default function ProjectsSlider() {
                 </div>
               </div>
 
-              {/* Slide Dots */}
-              <div className="mt-6 flex items-center gap-2" role="tablist" aria-label="Select project">
-                {projectsData.map((project, idx) => {
-                  const isActive = activeIndex === idx;
-                  return (
-                    <button
-                      key={project.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      aria-label={`Select ${project.title}`}
-                      onClick={() => setActiveIndex(idx)}
-                      className={`h-1.5 rounded-sm transition-all duration-300 ${
-                        isActive
-                          ? "w-8 bg-[var(--accent-color)]"
-                          : "w-3 bg-theme-borderStrong/60 hover:bg-theme-borderStrong"
-                      }`}
-                    />
-                  );
-                })}
+              {/* Slide Dots & Drag Hint */}
+              <div className="mt-6 flex items-center justify-between gap-4">
+                <div className="flex items-center gap-2" role="tablist" aria-label="Select project">
+                  {projectsData.map((project, idx) => {
+                    const isActive = activeIndex === idx;
+                    return (
+                      <button
+                        key={project.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={isActive}
+                        aria-label={`Rotate to ${project.title}`}
+                        onClick={() => rotateToProject(idx)}
+                        className={`h-1.5 rounded-sm transition-all duration-300 ${
+                          isActive
+                            ? "w-8 bg-[var(--accent-color)]"
+                            : "w-3 bg-theme-borderStrong/60 hover:bg-theme-borderStrong"
+                        }`}
+                      />
+                    );
+                  })}
+                </div>
+
+                <span className="text-xs font-mono text-theme-muted">
+                  Drag to explore
+                </span>
               </div>
             </div>
           </div>
         ) : (
-          /* Grid Mode */
+          /* Grid Mode: 3 per row on desktop */
           <div className="tab-fade-slide grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {projectsData.map((project) => (
               <ProjectCard key={project.id} project={project} />
