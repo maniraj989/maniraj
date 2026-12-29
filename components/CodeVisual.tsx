@@ -20,15 +20,18 @@ export default function CodeVisual() {
 
     const applyTilt = () => {
       rafId = null;
-      card.style.transform = `perspective(1000px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+      const shadowX = (-rotY * 1.5).toFixed(1);
+      const shadowY = (8 + rotX * 1.5).toFixed(1);
+      card.style.transform = `perspective(1350px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+      card.style.boxShadow = `${shadowX}px ${shadowY}px 24px -10px rgba(0, 0, 0, 0.16)`;
     };
 
     const handleMouseMove = (e: MouseEvent) => {
       const rect = card.getBoundingClientRect();
       const x = (e.clientX - rect.left) / rect.width - 0.5;
       const y = (e.clientY - rect.top) / rect.height - 0.5;
-      rotY = x * 3; // max +/- 1.5deg
-      rotX = -y * 3; // max +/- 1.5deg
+      rotY = x * 12; // max ±6deg
+      rotX = -y * 8; // max ±4deg
       if (rafId === null) {
         rafId = requestAnimationFrame(applyTilt);
       }
@@ -41,7 +44,8 @@ export default function CodeVisual() {
         cancelAnimationFrame(rafId);
         rafId = null;
       }
-      card.style.transform = "perspective(1000px) rotateX(0deg) rotateY(0deg)";
+      card.style.transform = "perspective(1350px) rotateX(0deg) rotateY(0deg)";
+      card.style.boxShadow = "";
     };
 
     card.addEventListener("mousemove", handleMouseMove, { passive: true });

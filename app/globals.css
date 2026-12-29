@@ -117,6 +117,42 @@ body {
   transform: scaleX(1);
 }
 
+@keyframes heroNavDown {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes heroMaskUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 105%, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes heroPeriodPop {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
 @keyframes heroFadeUp {
   from {
     opacity: 0;
@@ -163,16 +199,28 @@ body {
   }
 }
 
+.hero-nav-down {
+  animation: heroNavDown 460ms var(--ease-editorial) both;
+}
+
+.hero-mask-up {
+  animation: heroMaskUp 650ms var(--ease-editorial) both;
+}
+
+.hero-period-pop {
+  animation: heroPeriodPop 420ms var(--ease-editorial) both;
+}
+
 .hero-anim-fade {
   animation: heroFadeIn 480ms var(--ease-editorial) both;
 }
 
 .hero-anim-up {
-  animation: heroFadeUp 560ms var(--ease-editorial) both;
+  animation: heroFadeUp 540ms var(--ease-editorial) both;
 }
 
 .hero-anim-right {
-  animation: heroFadeRight 620ms var(--ease-editorial) both;
+  animation: heroFadeRight 680ms var(--ease-editorial) both;
 }
 
 .tab-fade-slide {
@@ -181,6 +229,9 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
 
+  .hero-nav-down,
+  .hero-mask-up,
+  .hero-period-pop,
   .hero-anim-fade,
   .hero-anim-up,
   .hero-anim-right,

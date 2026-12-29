@@ -46,52 +46,62 @@ export default function Hero() {
             </div>
 
             <h1 className="font-editorial-serif text-[clamp(3.75rem,9vw,8.75rem)] font-normal tracking-tight text-theme-text leading-[0.92]">
-              <span
-                className="hero-anim-up block"
-                style={{ animationDelay: "150ms" }}
-              >
-                Maniraj
+              <span className="block overflow-hidden pb-[0.06em] -mb-[0.06em]">
+                <span
+                  className="hero-mask-up block"
+                  style={{ animationDelay: "160ms" }}
+                >
+                  Maniraj
+                </span>
               </span>
-              <span
-                className="hero-anim-up block italic"
-                style={{ animationDelay: "230ms" }}
-              >
-                Sharma<span className="not-italic text-[var(--accent-color)]">.</span>
+              <span className="block overflow-hidden pb-[0.08em] -mb-[0.08em] pr-[0.04em]">
+                <span
+                  className="hero-mask-up inline-block italic"
+                  style={{ animationDelay: "280ms" }}
+                >
+                  Sharma
+                  <span
+                    className="hero-period-pop inline-block not-italic text-[var(--accent-color)]"
+                    style={{ animationDelay: "480ms" }}
+                  >
+                    .
+                  </span>
+                </span>
               </span>
             </h1>
 
             <p
               className="hero-anim-up mt-7 mb-4 text-xs font-mono font-semibold tracking-[0.2em] text-theme-secondary uppercase"
-              style={{ animationDelay: "310ms" }}
+              style={{ animationDelay: "440ms" }}
             >
               FULL-STACK DEVELOPER · BACKEND &amp; SOFTWARE ENGINEERING
             </p>
 
             <p
               className="hero-anim-up text-theme-secondary text-base sm:text-[17px] leading-relaxed max-w-lg mb-8"
-              style={{ animationDelay: "360ms" }}
+              style={{ animationDelay: "540ms" }}
             >
               Building practical web applications, business systems, and backend services with clean architecture, responsive interfaces, and reliable engineering.
             </p>
 
             <div
               className="hero-anim-up flex flex-wrap items-center gap-3.5 sm:gap-4"
-              style={{ animationDelay: "430ms" }}
+              style={{ animationDelay: "640ms" }}
             >
-              <MagneticWrapper maxOffset={3}>
+              <MagneticWrapper maxOffset={3.5}>
                 <a
                   href="#work"
-                  className="group inline-flex items-center gap-2 px-5 min-h-[44px] rounded-md text-xs sm:text-sm font-medium bg-[var(--accent-color)] hover:bg-[var(--accent-hover)] text-white shadow-xs transition-all duration-200 active:scale-[0.98]"
+                  className="group inline-flex items-center gap-2 px-5 min-h-[44px] rounded-md text-xs sm:text-sm font-medium bg-[var(--accent-color)] hover:bg-[var(--accent-hover)] text-white shadow-xs hover:shadow-sm transition-all duration-200 active:scale-[0.98]"
                 >
                   <span>View Projects</span>
                   <ArrowDown className="w-4 h-4 transition-transform duration-200 group-hover:translate-y-0.5" />
                 </a>
               </MagneticWrapper>
 
-              <MagneticWrapper maxOffset={3}>
+              <MagneticWrapper maxOffset={3.5}>
                 <a
                   href="#contact"
-                  className="inline-flex items-center gap-2 px-5 min-h-[44px] rounded-md text-xs sm:text-sm font-medium bg-theme-surface hover:bg-theme-elevated text-theme-text border border-theme-border hover:border-theme-borderStrong transition-all duration-200 active:scale-[0.98]"
+                  className="inline-flex items-center gap-2 px-5 min-h-[44px] rounded-md text-xs sm:text-sm font-medium bg-theme-surface hover:bg-theme-elevated text-theme-text border border-theme-border hover:border-theme-borderStrong shadow-xs transition-all duration-200 active:scale-[0.98]"
                 >
                   <span>Get in Touch</span>
                 </a>
@@ -127,10 +137,10 @@ export default function Hero() {
             </div>
           </div>
 
-          {/* Right Column (~45%): Interactive Developer Code Editor */}
+          {/* Right Column (~45%): Interactive 3D Developer Code Editor */}
           <div
             className="hero-anim-right w-full"
-            style={{ animationDelay: "460ms" }}
+            style={{ animationDelay: "420ms" }}
           >
             <CodeVisual />
           </div>

@@ -52,7 +52,7 @@ export default function Navbar() {
 
   return (
     <header
-      className={`hero-anim-fade fixed top-0 left-0 right-0 z-50 transition-[background-color,border-color,box-shadow] duration-200 ${
+      className={`hero-nav-down fixed top-0 left-0 right-0 z-50 transition-[background-color,border-color,box-shadow] duration-200 ${
         scrolled
           ? "bg-theme-bg/95 border-b border-theme-border shadow-xs"
           : "bg-theme-bg/85 border-b border-transparent"

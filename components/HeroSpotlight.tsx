@@ -49,15 +49,30 @@ export default function HeroSpotlight() {
   }, []);
 
   return (
-    <div
-      ref={spotRef}
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300"
-      style={{
-        background:
-          "radial-gradient(640px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(var(--accent-rgb), 0.045), transparent 70%)",
-      }}
-    />
+    <>
+      {/* Subtle Engineering Dot Matrix */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 text-theme-text opacity-[0.04]"
+        style={{
+          backgroundImage: "radial-gradient(circle, currentColor 1px, transparent 1px)",
+          backgroundSize: "24px 24px",
+          maskImage: "radial-gradient(ellipse 80% 75% at 50% 45%, black 35%, transparent 100%)",
+          WebkitMaskImage:
+            "radial-gradient(ellipse 80% 75% at 50% 45%, black 35%, transparent 100%)",
+        }}
+      />
+
+      {/* Pointer-Following Accent Spotlight (4% opacity) */}
+      <div
+        ref={spotRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300"
+        style={{
+          background:
+            "radial-gradient(640px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(var(--accent-rgb), 0.04), transparent 70%)",
+        }}
+      />
+    </>
   );
 }
-
