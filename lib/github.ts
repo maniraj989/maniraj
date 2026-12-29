@@ -236,18 +236,27 @@ export async function fetchGitHubCalendarData(username = "maniraj989"): Promise<
 export async function fetchGitHubUserData(username = "maniraj989"): Promise<GitHubStats | null> {
   if (!username) return null;
   try {
-    const res = await fetch(`https://api.github.com/users/${encodeURIComponent(username)}`, {
-      headers: {
-        "User-Agent": "Portfolio-App",
-      },
+    const isClient = typeof window !== "undefined";
+    const endpoint = isClient
+      ? `/api/github/calendar?username=${encodeURIComponent(username)}&type=user`
+      : `https://api.github.com/users/${encodeURIComponent(username)}`;
+
+    const res = await fetch(endpoint, {
+      headers: isClient
+        ? undefined
+        : {
+            "User-Agent": "Portfolio-App",
+          },
     });
 
     if (!res.ok) {
-      console.warn(`GitHub API request failed with status: ${res.status}`);
       return null;
     }
 
-    const data = await res.json();
+    const raw = await res.json();
+    const data = isClient ? raw?.user : raw;
+    if (!data) return null;
+
     return {
       username: data.login,
       name: data.name,
@@ -259,8 +268,7 @@ export async function fetchGitHubUserData(username = "maniraj989"): Promise<GitH
       bio: data.bio,
       isLive: true,
     };
-  } catch (error) {
-    console.error("Error fetching GitHub statistics:", error);
+  } catch {
     return null;
   }
 }

@@ -10,7 +10,7 @@ function getMonogram(name: string): string {
 
 export default function ExperienceEducation() {
   return (
-    <section id="experience" className="py-12 sm:py-16 md:py-20 bg-theme-alt border-b border-theme-border">
+    <section id="experience" className="cv-auto py-12 sm:py-16 md:py-20 bg-theme-alt border-b border-theme-border">
       <div className="max-w-editorial mx-auto px-4 sm:px-6 md:px-8 lg:px-12">
         {/* Section Header */}
         <div className="mb-10 pb-5 border-b border-theme-border">

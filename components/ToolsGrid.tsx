@@ -68,7 +68,7 @@ const skillGroups: SkillGroup[] = [
 
 export default function ToolsGrid() {
   return (
-    <section id="skills" className="py-12 sm:py-16 md:py-20 bg-theme-bg border-b border-theme-border">
+    <section id="skills" className="cv-auto py-12 sm:py-16 md:py-20 bg-theme-bg border-b border-theme-border">
       <div className="max-w-editorial mx-auto px-4 sm:px-6 md:px-8 lg:px-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-12 items-center">
           {/* Left Column (6 cols): Heading + Compact 2-Column Categorized Skills */}

@@ -105,7 +105,7 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" className="py-12 sm:py-16 md:py-20 bg-theme-bg">
+    <section id="contact" className="cv-auto py-12 sm:py-16 md:py-20 bg-theme-bg">
       <div className="max-w-editorial mx-auto px-4 sm:px-6 md:px-8 lg:px-12">
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.22fr] gap-8 sm:gap-10 lg:gap-14 items-center">
           {/* Left Column (~45%): Editorial Contact Details */}

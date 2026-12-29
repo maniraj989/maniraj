@@ -2,7 +2,7 @@ import SectionReveal from "./SectionReveal";
 
 export default function About() {
   return (
-    <section id="about" className="py-12 sm:py-16 md:py-24 bg-theme-bg border-b border-theme-border">
+    <section id="about" className="cv-auto py-12 sm:py-16 md:py-24 bg-theme-bg border-b border-theme-border">
       <div className="max-w-editorial mx-auto px-4 sm:px-6 md:px-8 lg:px-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-16 items-start">
           {/* Left Column: Label, Serif Statement & Subtle Accent Line */}

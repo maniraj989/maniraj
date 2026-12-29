@@ -153,12 +153,10 @@ body {
 
 @keyframes heroFadeUp {
   from {
-    opacity: 0;
-    transform: translate3d(0, 16px, 0);
+    transform: translate3d(0, 12px, 0);
   }
 
   to {
-    opacity: 1;
     transform: translate3d(0, 0, 0);
   }
 }
@@ -223,6 +221,11 @@ body {
 
 .tab-fade-slide {
   animation: tabFadeSlide 220ms var(--ease-editorial) both;
+}
+
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 600px;
 }
 
 @media (prefers-reduced-motion: reduce) {
