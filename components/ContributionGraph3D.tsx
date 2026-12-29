@@ -1,31 +1,22 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback } from "react";
-import { Pause, Play, RotateCcw, ZoomIn, ZoomOut } from "lucide-react";
+import { useEffect, useRef, useCallback, forwardRef, useImperativeHandle } from "react";
 import { DayContribution, WeekContributions } from "@/lib/github";
 import { useTheme } from "./ThemeContext";
 
-const DEFAULT_YAW = -0.62;
-const DEFAULT_PITCH = 0.54;
-const DEFAULT_ZOOM = 1.0;
+export const DEFAULT_YAW = -0.52;
+export const DEFAULT_PITCH = 0.52;
+export const DEFAULT_ZOOM = 1.0;
 
 const MIN_PITCH = 0.32;
 const MAX_PITCH = 0.88;
 const MIN_ZOOM = 0.75;
-const MAX_ZOOM = 1.5;
+const MAX_ZOOM = 1.45;
 
-const BASE_YAW_SPEED = (2 * Math.PI) / 75; // ~1 full 360° revolution every 75s
+const BASE_YAW_SPEED = (2 * Math.PI) / 75;
 const MAX_RELEASE_VEL_YAW = 2.4;
 const MAX_RELEASE_VEL_PITCH = 1.2;
 const DAMPING_PER_FRAME = 0.93;
-
-const LEVEL_LABELS: Record<number, string> = {
-  0: "None",
-  1: "Low",
-  2: "Moderate",
-  3: "High",
-  4: "Peak",
-};
 
 interface FaceColors {
   top: string;
@@ -55,8 +46,6 @@ interface HitBox {
   maxX: number;
   minY: number;
   maxY: number;
-  tipX: number;
-  tipY: number;
 }
 
 function formatDate(dateStr: string): string {
@@ -80,26 +69,27 @@ function normalizeAngleDiff(target: number, current: number): number {
   return current + diff;
 }
 
-export default function ContributionGraph3D({
-  weeks,
-  isCached,
-  isInView,
-}: {
-  weeks: WeekContributions[];
-  isCached: boolean;
-  isInView: boolean;
-}) {
+export interface ContributionGraph3DHandle {
+  zoomIn: () => void;
+  zoomOut: () => void;
+  resetView: () => void;
+}
+
+const ContributionGraph3D = forwardRef<
+  ContributionGraph3DHandle,
+  {
+    weeks: WeekContributions[];
+    isInView: boolean;
+    isPaused: boolean;
+    hoveredDay: DayContribution | null;
+    onHoverDay: (day: DayContribution | null) => void;
+  }
+>(function ContributionGraph3D({ weeks, isInView, isPaused, hoveredDay, onHoverDay }, ref) {
   const { mode } = useTheme();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
 
-  const [hoveredDay, setHoveredDay] = useState<DayContribution | null>(null);
-  const [isDragging, setIsDragging] = useState(false);
-  const [isPaused, setIsPaused] = useState(false);
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
-
-  // Camera & animation refs (zero per-frame React re-renders)
   const yawRef = useRef(DEFAULT_YAW);
   const pitchRef = useRef(DEFAULT_PITCH);
   const zoomRef = useRef(DEFAULT_ZOOM);
@@ -115,18 +105,23 @@ export default function ContributionGraph3D({
   const hitBoxesRef = useRef<HitBox[]>([]);
   const hoveredDateRef = useRef<string | null>(null);
 
-  const isPausedRef = useRef(false);
+  const isPausedRef = useRef(isPaused);
   const isTabVisibleRef = useRef(true);
   const isInViewRef = useRef(isInView);
   const reducedMotionRef = useRef(false);
 
-  // Pointer & pinch tracking
   const activePointersRef = useRef<Map<number, { x: number; y: number }>>(new Map());
   const pinchDistRef = useRef<number | null>(null);
   const pointerDownRef = useRef(false);
   const dragMovedRef = useRef(false);
   const startPosRef = useRef({ x: 0, y: 0 });
   const lastPosRef = useRef({ x: 0, y: 0, time: 0 });
+
+  useImperativeHandle(ref, () => ({
+    zoomIn: () => adjustZoom(0.15),
+    zoomOut: () => adjustZoom(-0.15),
+    resetView: () => handleResetView(),
+  }));
 
   useEffect(() => {
     isPausedRef.current = isPaused;
@@ -146,13 +141,10 @@ export default function ContributionGraph3D({
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     reducedMotionRef.current = mq.matches;
-    setPrefersReducedMotion(mq.matches);
-    if (mq.matches) {
-      hasRevealedRef.current = true;
-    }
+    if (mq.matches) hasRevealedRef.current = true;
+
     const handleChange = (e: MediaQueryListEvent) => {
       reducedMotionRef.current = e.matches;
-      setPrefersReducedMotion(e.matches);
       if (e.matches) hasRevealedRef.current = true;
       needsDrawRef.current = true;
     };
@@ -161,7 +153,6 @@ export default function ContributionGraph3D({
     const handleVisibility = () => {
       isTabVisibleRef.current = document.visibilityState === "visible";
     };
-    handleVisibility();
     document.addEventListener("visibilitychange", handleVisibility);
 
     return () => {
@@ -188,7 +179,6 @@ export default function ContributionGraph3D({
       const height = container.clientHeight;
       if (width === 0 || height === 0) return;
 
-      // Limit DPR on mobile for smooth performance
       const rawDpr = window.devicePixelRatio || 1;
       const dpr = width < 768 ? Math.min(rawDpr, 1.5) : Math.min(rawDpr, 2);
 
@@ -201,13 +191,10 @@ export default function ContributionGraph3D({
       ctx.scale(dpr, dpr);
       ctx.clearRect(0, 0, width, height);
 
-      // Chronological entrance animation (~1200ms)
       let globalReveal = 1;
       if (!hasRevealedRef.current && !reducedMotionRef.current) {
         if (isInViewRef.current) {
-          if (revealStartRef.current === null) {
-            revealStartRef.current = now;
-          }
+          if (revealStartRef.current === null) revealStartRef.current = now;
           const elapsed = now - revealStartRef.current;
           if (elapsed >= 1200) {
             hasRevealedRef.current = true;
@@ -237,13 +224,30 @@ export default function ContributionGraph3D({
       const cosP = Math.cos(pitch);
       const sinP = Math.sin(pitch);
 
-      const baseScale = Math.min(width / 66, height / 34) * zoom;
-      const step = baseScale * 1.0;
-      const halfCol = step * 0.38;
-      const maxBarH = baseScale * 7.6;
+      const halfW = (numWeeks - 1) / 2;
+      const halfD = (numDays - 1) / 2;
+      const platPad = 0.9;
+      const worldHalfX = halfW + platPad;
+      const worldHalfZ = halfD + platPad;
+      const maxBarUnits = 6.2;
+      const platBotUnits = 0.45;
 
+      // Auto-calculate camera framing from actual rotated bounds so graph fills ~85% width without clipping
+      const projHalfW = worldHalfX * Math.abs(cosY) + worldHalfZ * Math.abs(sinY);
+      const projBaseH = (worldHalfX * Math.abs(sinY) + worldHalfZ * Math.abs(cosY)) * sinP;
+      const projTopH = projBaseH + maxBarUnits * cosP;
+      const projBotH = projBaseH + platBotUnits * cosP;
+
+      const scaleToFitX = (width * 0.88) / Math.max(1, 2 * projHalfW);
+      const scaleToFitY = (height * 0.88) / Math.max(1, projTopH + projBotH);
+      const step = Math.min(scaleToFitX, scaleToFitY) * zoom;
+
+      const halfCol = step * 0.38;
+      const maxBarH = step * maxBarUnits;
+
+      // Vertically center the full 3D bounding box (top of tallest bars to bottom of platform)
       const centerX = width * 0.5;
-      const centerY = height * 0.61;
+      const centerY = height * 0.5 + ((projTopH - projBotH) * step) * 0.5;
 
       const project = (wx: number, wy: number, wz: number) => {
         const x1 = wx * cosY + wz * sinY;
@@ -262,17 +266,13 @@ export default function ContributionGraph3D({
         getComputedStyle(document.documentElement).getPropertyValue("--accent-color").trim() ||
         "#F97316";
 
-      const halfW = (numWeeks - 1) / 2;
-      const halfD = (numDays - 1) / 2;
-
       // Restrained 3D Base Platform
-      const platPad = step * 0.9;
-      const px0 = -halfW * step - platPad;
-      const px1 = halfW * step + platPad;
-      const pz0 = -halfD * step - platPad;
-      const pz1 = halfD * step + platPad;
-      const platTopY = -baseScale * 0.04;
-      const platBotY = -baseScale * 0.48;
+      const px0 = -worldHalfX * step;
+      const px1 = worldHalfX * step;
+      const pz0 = -worldHalfZ * step;
+      const pz1 = worldHalfZ * step;
+      const platTopY = -step * 0.04;
+      const platBotY = -step * platBotUnits;
 
       const pb00 = project(px0, platBotY, pz0);
       const pb10 = project(px1, platBotY, pz0);
@@ -289,7 +289,6 @@ export default function ContributionGraph3D({
       const platSideB = mode === "dark" ? "#0A0C0F" : "#D2D2CC";
       const platBorder = mode === "dark" ? "#27272A" : "#D4D4CE";
 
-      // Visible platform sides
       if (sinY <= 0) {
         ctx.beginPath();
         ctx.moveTo(pt10.sx, pt10.sy);
@@ -330,7 +329,6 @@ export default function ContributionGraph3D({
         ctx.fill();
       }
 
-      // Platform top face
       ctx.beginPath();
       ctx.moveTo(pt00.sx, pt00.sy);
       ctx.lineTo(pt10.sx, pt10.sy);
@@ -369,23 +367,16 @@ export default function ContributionGraph3D({
 
           const rawH =
             day.count > 0
-              ? Math.max(baseScale * 0.65, (Math.sqrt(day.count) / Math.sqrt(maxCount)) * maxBarH)
-              : baseScale * 0.14;
+              ? Math.max(step * 0.55, (Math.sqrt(day.count) / Math.sqrt(maxCount)) * maxBarH)
+              : step * 0.12;
 
           const h = rawH * colReveal;
           const centerProj = project(wx, h * 0.5, wz);
 
-          prisms.push({
-            day,
-            wx,
-            wz,
-            h,
-            depth: centerProj.depth,
-          });
+          prisms.push({ day, wx, wz, h, depth: centerProj.depth });
         }
       }
 
-      // Painter's algorithm: farthest to nearest
       prisms.sort((a, b) => a.depth - b.depth);
 
       const newHitBoxes: HitBox[] = [];
@@ -411,7 +402,6 @@ export default function ContributionGraph3D({
         const t11 = project(x1, h, z1);
         const t01 = project(x0, h, z1);
 
-        // X-facing side
         if (sinY <= 0) {
           ctx.beginPath();
           ctx.moveTo(t10.sx, t10.sy);
@@ -432,7 +422,6 @@ export default function ContributionGraph3D({
           ctx.fill();
         }
 
-        // Z-facing side
         if (cosY >= 0) {
           ctx.beginPath();
           ctx.moveTo(t01.sx, t01.sy);
@@ -453,7 +442,6 @@ export default function ContributionGraph3D({
           ctx.fill();
         }
 
-        // Top face
         ctx.beginPath();
         ctx.moveTo(t00.sx, t00.sy);
         ctx.lineTo(t10.sx, t10.sy);
@@ -477,22 +465,13 @@ export default function ContributionGraph3D({
         const minY = Math.min(t00.sy, t10.sy, t11.sy, t01.sy);
         const maxY = Math.max(b00.sy, b10.sy, b11.sy, b01.sy);
 
-        newHitBoxes.push({
-          day,
-          minX,
-          maxX,
-          minY,
-          maxY,
-          tipX: (t00.sx + t11.sx) * 0.5,
-          tipY: minY,
-        });
+        newHitBoxes.push({ day, minX, maxX, minY, maxY });
       }
 
-      // Position floating tooltip over hovered column smoothly
       if (tooltipRef.current) {
         if (activeTooltipPos) {
           const clampedX = Math.max(90, Math.min(width - 90, activeTooltipPos.x));
-          const clampedY = Math.max(42, activeTooltipPos.y - 10);
+          const clampedY = Math.max(40, activeTooltipPos.y - 8);
           tooltipRef.current.style.transform = `translate3d(${clampedX.toFixed(1)}px, ${clampedY.toFixed(1)}px, 0) translate(-50%, -100%)`;
           tooltipRef.current.style.opacity = "1";
         } else {
@@ -506,7 +485,6 @@ export default function ContributionGraph3D({
     [maxCount, mode, weeks]
   );
 
-  // ResizeObserver
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
@@ -522,7 +500,6 @@ export default function ContributionGraph3D({
     }
   }, []);
 
-  // Continuous 360° rotation, momentum & camera reset loop
   useEffect(() => {
     let rafId: number;
     let lastTime = performance.now();
@@ -611,7 +588,7 @@ export default function ContributionGraph3D({
 
     if ((found?.date ?? null) !== hoveredDateRef.current) {
       hoveredDateRef.current = found?.date ?? null;
-      setHoveredDay(found);
+      onHoverDay(found);
       needsDrawRef.current = true;
     }
   };
@@ -645,7 +622,6 @@ export default function ContributionGraph3D({
       activePointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     }
 
-    // Pinch-to-zoom on touch devices
     if (activePointersRef.current.size === 2 && pinchDistRef.current !== null) {
       const pts = Array.from(activePointersRef.current.values());
       const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
@@ -672,7 +648,8 @@ export default function ContributionGraph3D({
         Math.abs(e.clientY - startPosRef.current.y) > 5)
     ) {
       dragMovedRef.current = true;
-      setIsDragging(true);
+      canvasRef.current?.classList.remove("cursor-grab");
+      canvasRef.current?.classList.add("cursor-grabbing");
     }
 
     const dYaw = -dx * 0.0055;
@@ -696,7 +673,8 @@ export default function ContributionGraph3D({
 
     if (!pointerDownRef.current) return;
     pointerDownRef.current = false;
-    setIsDragging(false);
+    canvasRef.current?.classList.remove("cursor-grabbing");
+    canvasRef.current?.classList.add("cursor-grab");
 
     try {
       if (e.currentTarget.hasPointerCapture(e.pointerId)) {
@@ -749,137 +727,47 @@ export default function ContributionGraph3D({
   };
 
   return (
-    <div>
-      {/* Top Inspection & Camera Controls Bar */}
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-3 text-xs">
-        <div className="min-h-[24px] flex items-center">
-          {hoveredDay ? (
-            <div className="flex flex-wrap items-center gap-2 text-theme-text">
-              <span className="font-mono font-semibold">
-                {hoveredDay.count} {hoveredDay.count === 1 ? "contribution" : "contributions"}
-              </span>
-              <span className="text-theme-muted">on</span>
-              <span className="font-medium">{formatDate(hoveredDay.date)}</span>
-              <span className="px-1.5 py-0.5 rounded bg-theme-elevated border border-theme-border text-[10px] font-mono text-theme-secondary">
-                {LEVEL_LABELS[hoveredDay.level] ?? "None"}
-              </span>
-            </div>
-          ) : (
-            <span className="text-theme-muted">
-              Drag to orbit 360° · Hover or tap columns to inspect
-            </span>
-          )}
-        </div>
+    <div
+      ref={containerRef}
+      className="relative w-full h-[250px] sm:h-[300px] lg:h-[340px] overflow-hidden"
+    >
+      <canvas
+        ref={canvasRef}
+        role="img"
+        aria-label="Interactive 3D isometric GitHub contribution graph"
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
+        onPointerLeave={() => {
+          if (hoveredDateRef.current !== null) {
+            hoveredDateRef.current = null;
+            onHoverDay(null);
+            needsDrawRef.current = true;
+          }
+        }}
+        className="block w-full h-full touch-pan-y select-none cursor-grab"
+      />
 
-        <div className="flex items-center gap-1.5">
-          {!prefersReducedMotion && (
-            <button
-              type="button"
-              onClick={() => setIsPaused((prev) => !prev)}
-              className="inline-flex items-center justify-center w-8 h-8 rounded border border-theme-border bg-theme-elevated text-theme-secondary hover:text-theme-text hover:border-theme-borderStrong transition-colors"
-              aria-label={isPaused ? "Resume 3D rotation" : "Pause 3D rotation"}
-              aria-pressed={isPaused}
-              title={isPaused ? "Resume rotation" : "Pause rotation"}
-            >
-              {isPaused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={() => adjustZoom(-0.15)}
-            className="inline-flex items-center justify-center w-8 h-8 rounded border border-theme-border bg-theme-elevated text-theme-secondary hover:text-theme-text hover:border-theme-borderStrong transition-colors"
-            aria-label="Zoom out 3D graph"
-            title="Zoom out"
-          >
-            <ZoomOut className="w-3.5 h-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => adjustZoom(0.15)}
-            className="inline-flex items-center justify-center w-8 h-8 rounded border border-theme-border bg-theme-elevated text-theme-secondary hover:text-theme-text hover:border-theme-borderStrong transition-colors"
-            aria-label="Zoom in 3D graph"
-            title="Zoom in"
-          >
-            <ZoomIn className="w-3.5 h-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={handleResetView}
-            className="inline-flex items-center gap-1.5 px-2.5 h-8 rounded border border-theme-border bg-theme-elevated text-theme-secondary hover:text-theme-text hover:border-theme-borderStrong transition-colors"
-            aria-label="Reset 3D camera view"
-            title="Reset camera view"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span className="text-[11px] font-medium">Reset</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Isometric 3D Canvas Stage */}
+      {/* Floating Column Tooltip */}
       <div
-        ref={containerRef}
-        className="relative w-full h-[300px] sm:h-[380px] lg:h-[450px] rounded-lg bg-theme-elevated/40 border border-theme-border/60 overflow-hidden"
+        ref={tooltipRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute top-0 left-0 z-20 px-2.5 py-1.5 rounded-md bg-theme-surface/95 border border-theme-border shadow-md text-[11px] whitespace-nowrap opacity-0 transition-opacity duration-150"
       >
-        <canvas
-          ref={canvasRef}
-          role="img"
-          aria-label="Interactive 3D isometric GitHub contribution graph"
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerUp}
-          onPointerCancel={handlePointerUp}
-          onPointerLeave={() => {
-            if (hoveredDateRef.current !== null) {
-              hoveredDateRef.current = null;
-              setHoveredDay(null);
-              needsDrawRef.current = true;
-            }
-          }}
-          className={`block w-full h-full touch-pan-y select-none ${
-            isDragging ? "cursor-grabbing" : "cursor-grab"
-          }`}
-        />
-
-        {/* Floating Column Tooltip */}
-        <div
-          ref={tooltipRef}
-          aria-hidden="true"
-          className="pointer-events-none absolute top-0 left-0 z-20 px-2.5 py-1.5 rounded-md bg-theme-surface/95 border border-theme-border shadow-md text-[11px] whitespace-nowrap opacity-0 transition-opacity duration-150"
-        >
-          {hoveredDay && (
-            <div className="flex items-center gap-1.5">
-              <span className="font-mono font-semibold text-theme-text">
-                {hoveredDay.count}
-              </span>
-              <span className="text-theme-secondary">
-                {hoveredDay.count === 1 ? "commit" : "commits"} · {formatDate(hoveredDay.date)}
-              </span>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Footer & Legend */}
-      <div className="mt-4 pt-3.5 border-t border-theme-border flex flex-wrap items-center justify-between gap-3 text-xs text-theme-secondary">
-        <div className="flex items-center gap-2.5">
-          <span>Isometric 52-week contribution skyline</span>
-          {isCached && (
-            <span className="px-2 py-0.5 rounded bg-theme-elevated border border-theme-border text-[11px] font-mono text-theme-secondary">
-              Cached data
+        {hoveredDay && (
+          <div className="flex items-center gap-1.5">
+            <span className="font-mono font-semibold text-theme-text">
+              {hoveredDay.count}
             </span>
-          )}
-        </div>
-
-        <div className="flex items-center gap-1.5 text-[11px]">
-          <span>Less</span>
-          <span className="w-2.5 h-2.5 rounded-[2px] bg-theme-elevated" aria-hidden="true" />
-          <span className="w-2.5 h-2.5 rounded-[2px] bg-emerald-200 dark:bg-[#0e4429]" aria-hidden="true" />
-          <span className="w-2.5 h-2.5 rounded-[2px] bg-emerald-400 dark:bg-[#006d32]" aria-hidden="true" />
-          <span className="w-2.5 h-2.5 rounded-[2px] bg-emerald-500 dark:bg-[#26a641]" aria-hidden="true" />
-          <span className="w-2.5 h-2.5 rounded-[2px] bg-emerald-600 dark:bg-[#39d353]" aria-hidden="true" />
-          <span>More</span>
-        </div>
+            <span className="text-theme-secondary">
+              {hoveredDay.count === 1 ? "commit" : "commits"} · {formatDate(hoveredDay.date)}
+            </span>
+          </div>
+        )}
       </div>
     </div>
   );
-}
+});
+
+export default ContributionGraph3D;

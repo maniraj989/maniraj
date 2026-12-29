@@ -93,15 +93,15 @@ export default function GithubActivity() {
   }, []);
 
   return (
-    <section ref={sectionRef} id="github" className="py-20 md:py-28 bg-theme-alt border-b border-theme-border">
+    <section ref={sectionRef} id="github" className="py-16 md:py-20 bg-theme-alt border-b border-theme-border">
       <SectionReveal className="max-w-editorial mx-auto px-4 sm:px-8">
         {/* Section Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 pb-6 border-b border-theme-border">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-7 pb-4 border-b border-theme-border">
           <div>
-            <p className="text-xs font-mono font-medium tracking-[0.18em] uppercase text-[var(--accent-color)] mb-2">
+            <p className="text-xs font-mono font-medium tracking-[0.18em] uppercase text-[var(--accent-color)] mb-1.5">
               Open Source
             </p>
-            <h2 className="font-editorial-serif text-[clamp(2.5rem,4.5vw,3.75rem)] font-normal tracking-tight text-theme-text leading-[1.05]">
+            <h2 className="font-editorial-serif text-[clamp(2.25rem,4.2vw,3.5rem)] font-normal tracking-tight text-theme-text leading-[1.05]">
               GitHub Activity
             </h2>
           </div>
@@ -117,7 +117,7 @@ export default function GithubActivity() {
           </a>
         </div>
 
-        {/* Genuine GitHub Statistics */}
+        {/* Compact Primary Statistics */}
         <ContributionStats
           metrics={metrics}
           userStats={stats}
@@ -127,13 +127,13 @@ export default function GithubActivity() {
           isInView={isInView}
         />
 
-        {/* Loading, Error, or 2D/3D Graph */}
+        {/* Single Primary Visualization Container */}
         {isLoading ? (
-          <div className="p-8 rounded-xl bg-theme-surface border border-theme-border shadow-sm text-center text-sm text-theme-secondary" role="status">
+          <div className="p-6 rounded-xl bg-theme-surface border border-theme-border shadow-sm text-center text-sm text-theme-secondary" role="status">
             Loading GitHub contribution history...
           </div>
         ) : hasError ? (
-          <div className="p-8 rounded-xl bg-theme-surface border border-theme-border shadow-sm text-center space-y-2">
+          <div className="p-6 rounded-xl bg-theme-surface border border-theme-border shadow-sm text-center space-y-2">
             <p className="text-sm text-theme-secondary">
               Unable to load GitHub contribution data right now.
             </p>
@@ -151,6 +151,7 @@ export default function GithubActivity() {
           <GithubContributionGraph
             weeks={weeks}
             monthLabels={monthLabels}
+            metrics={metrics}
             isCached={isCached}
             isInView={isInView}
           />
