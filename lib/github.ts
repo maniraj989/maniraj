@@ -36,6 +36,84 @@ export interface GitHubCalendarResponse {
   cached?: boolean;
 }
 
+export interface ContributionMetrics {
+  totalContributions: number;
+  activeDays: number;
+  highestCount: number;
+  highestDate: string | null;
+  averagePerDay: number;
+  longestStreak: number;
+  currentStreak: number;
+  startDate: string | null;
+  endDate: string | null;
+}
+
+export function computeContributionMetrics(
+  contributions: DayContribution[]
+): ContributionMetrics {
+  if (!contributions || contributions.length === 0) {
+    return {
+      totalContributions: 0,
+      activeDays: 0,
+      highestCount: 0,
+      highestDate: null,
+      averagePerDay: 0,
+      longestStreak: 0,
+      currentStreak: 0,
+      startDate: null,
+      endDate: null,
+    };
+  }
+
+  let totalContributions = 0;
+  let activeDays = 0;
+  let highestCount = 0;
+  let highestDate: string | null = null;
+  let longestStreak = 0;
+  let runningStreak = 0;
+
+  for (const day of contributions) {
+    const count = day.count || 0;
+    totalContributions += count;
+    if (count > 0) {
+      activeDays++;
+      runningStreak++;
+      if (runningStreak > longestStreak) {
+        longestStreak = runningStreak;
+      }
+      if (count > highestCount) {
+        highestCount = count;
+        highestDate = day.date;
+      }
+    } else {
+      runningStreak = 0;
+    }
+  }
+
+  // Current streak: count backwards from end of calendar (allowing today to be 0 if yesterday was active)
+  let currentStreak = 0;
+  let idx = contributions.length - 1;
+  if (idx >= 0 && (contributions[idx].count || 0) === 0) {
+    idx--;
+  }
+  while (idx >= 0 && (contributions[idx].count || 0) > 0) {
+    currentStreak++;
+    idx--;
+  }
+
+  return {
+    totalContributions,
+    activeDays,
+    highestCount,
+    highestDate,
+    averagePerDay: Number((totalContributions / contributions.length).toFixed(2)),
+    longestStreak,
+    currentStreak,
+    startDate: contributions[0]?.date ?? null,
+    endDate: contributions[contributions.length - 1]?.date ?? null,
+  };
+}
+
 export function formatContributionsIntoWeeks(contributions: DayContribution[]): WeekContributions[] {
   if (!contributions || contributions.length === 0) {
     return generateContributionGrid(52);
@@ -61,7 +139,7 @@ export function extractMonthLabels(weeks: WeekContributions[]): MonthLabel[] {
   weeks.forEach((week, wIdx) => {
     const sampleDay = week.days[0];
     if (sampleDay && sampleDay.date) {
-      const d = new Date(sampleDay.date);
+      const d = new Date(sampleDay.date + "T00:00:00");
       const m = d.getMonth();
       if (m !== lastMonth) {
         labels.push({
@@ -102,6 +180,7 @@ export function generateContributionGrid(weeks = 52): WeekContributions[] {
 }
 
 export async function fetchGitHubCalendarData(username = "maniraj989"): Promise<{
+  contributions: DayContribution[];
   weeks: WeekContributions[];
   totalContributions: number;
   monthLabels: MonthLabel[];
@@ -126,6 +205,7 @@ export async function fetchGitHubCalendarData(username = "maniraj989"): Promise<
           data.total?.lastYear ??
           data.contributions.reduce((acc, c) => acc + (c.count || 0), 0);
         return {
+          contributions: data.contributions,
           weeks,
           totalContributions: total,
           monthLabels,
@@ -145,6 +225,7 @@ export async function fetchGitHubCalendarData(username = "maniraj989"): Promise<
     fallback.contributions.reduce((acc, c) => acc + (c.count || 0), 0);
 
   return {
+    contributions: fallback.contributions,
     weeks,
     totalContributions: total,
     monthLabels,
