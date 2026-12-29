@@ -5,7 +5,7 @@ import { Pause, Play } from "lucide-react";
 import { toolsData, TechItem } from "@/data/skills";
 import { SkillIcon } from "./SkillIcon";
 
-const BASE_SPEED_Y = (2 * Math.PI) / 30; // ~30s per full revolution
+const BASE_SPEED_Y = (2 * Math.PI) / 34; // ~34s per full revolution
 const REST_TILT_X = 0.16;
 const MAX_TILT_X = 0.55;
 const MAX_RELEASE_VEL = 3.8;
@@ -101,8 +101,8 @@ export default function TechnologyOrbit() {
       const screenX = x2 * rx;
       const screenY = y2 * ry;
 
-      const scale = 0.68 + 0.36 * depth;
-      const opacity = 0.34 + 0.66 * Math.pow(depth, 1.15);
+      const scale = 0.78 + 0.28 * depth;
+      const opacity = 0.5 + 0.5 * Math.pow(depth, 1.05);
       // Center "Development" sits at zIndex 40; rear labels pass behind, front labels pass in front
       const zIndex = 10 + Math.round(depth * 60);
 
@@ -112,14 +112,14 @@ export default function TechnologyOrbit() {
     }
   }, []);
 
-  // Responsive dimensions via ResizeObserver
+  // Responsive dimensions via ResizeObserver (enlarged orbit projection)
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
 
     const updateBounds = (width: number, height: number) => {
-      radiusXRef.current = Math.max(95, Math.min(230, width * 0.36));
-      radiusYRef.current = Math.max(85, Math.min(165, height * 0.34));
+      radiusXRef.current = Math.max(115, Math.min(285, width * 0.42));
+      radiusYRef.current = Math.max(105, Math.min(210, height * 0.41));
       projectPoints();
     };
 
@@ -353,17 +353,17 @@ export default function TechnologyOrbit() {
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
-        className={`relative w-full h-[300px] sm:h-[360px] lg:h-[460px] select-none touch-pan-y focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]/40 ${
+        className={`relative w-full h-[320px] sm:h-[380px] lg:h-[440px] select-none touch-pan-y focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-color)]/40 ${
           isDragging ? "cursor-grabbing" : "cursor-grab"
         }`}
       >
-        {/* Subtle Elliptical Orbital Rings */}
+        {/* Subtle Elliptical Orbital Rings (9-12% opacity) */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 flex items-center justify-center"
         >
-          <div className="w-[74%] h-[68%] rounded-full border border-theme-border/60 rotate-[-12deg]" />
-          <div className="absolute w-[62%] h-[78%] rounded-full border border-theme-border/40 rotate-[18deg]" />
+          <div className="w-[82%] h-[76%] rounded-full border border-theme-text/[0.09] rotate-[-12deg]" />
+          <div className="absolute w-[70%] h-[84%] rounded-full border border-[var(--accent-color)]/[0.12] rotate-[18deg]" />
         </div>
 
         {/* Stationary Central Accent Label */}
