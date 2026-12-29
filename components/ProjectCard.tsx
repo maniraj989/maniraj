@@ -46,8 +46,8 @@ export default function ProjectCard({
       const rect = card.getBoundingClientRect();
       const x = (e.clientX - rect.left) / rect.width - 0.5;
       const y = (e.clientY - rect.top) / rect.height - 0.5;
-      rotY = x * 4.5; // max ~2.25deg
-      rotX = -y * 4.5; // max ~2.25deg
+      rotY = x * 6; // max ±3deg
+      rotX = -y * 6; // max ±3deg
       if (rafId === null) {
         rafId = requestAnimationFrame(applyTilt);
       }
@@ -76,7 +76,7 @@ export default function ProjectCard({
   return (
     <article
       ref={cardRef}
-      className="group flex flex-col justify-between h-full rounded-xl border border-theme-border hover:border-theme-borderStrong bg-theme-surface shadow-sm hover:shadow-md overflow-hidden transition-[border-color,box-shadow,transform] duration-200 ease-out will-change-transform"
+      className="group flex flex-col justify-between h-full rounded-xl border border-theme-border hover:border-theme-borderStrong bg-theme-surface shadow-sm hover:shadow-md overflow-hidden transition-[border-color,box-shadow,transform] duration-250 ease-out will-change-transform"
     >
       <div>
         <a

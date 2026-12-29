@@ -15,7 +15,8 @@ import { projectsData } from "@/data/projects";
 import ProjectCard from "./ProjectCard";
 import SectionReveal from "./SectionReveal";
 
-const AUTOPLAY_INTERVAL_MS = 5000;
+const AUTOPLAY_INTERVAL_MS = 4000;
+const CAROUSEL_DURATION_MS = 700;
 
 function GitHubIcon({ className }: { className?: string }) {
   return (
@@ -47,11 +48,13 @@ export default function ProjectsSlider() {
   const [isHovered, setIsHovered] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
   const [isInView, setIsInView] = useState(true);
+  const [isTabVisible, setIsTabVisible] = useState(true);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [viewport, setViewport] = useState<ViewportSize>("desktop");
 
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  const centerTiltRef = useRef<HTMLDivElement>(null);
   const dragStartX = useRef<number | null>(null);
   const isDraggingRef = useRef(false);
 
@@ -89,6 +92,66 @@ export default function ProjectsSlider() {
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
+
+  // Pause autoplay when browser tab is inactive
+  useEffect(() => {
+    const handleVisibility = () => {
+      setIsTabVisible(document.visibilityState === "visible");
+    };
+    handleVisibility();
+    document.addEventListener("visibilitychange", handleVisibility);
+    return () => document.removeEventListener("visibilitychange", handleVisibility);
+  }, []);
+
+  // Subtle 3D tilt (max 3deg) + elevation on active center card (desktop fine pointer only)
+  useEffect(() => {
+    const isFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    if (prefersReducedMotion || !isFinePointer || viewport !== "desktop" || viewMode !== "gallery") {
+      return;
+    }
+
+    const card = centerTiltRef.current;
+    if (!card) return;
+
+    let rafId: number | null = null;
+    let rotX = 0;
+    let rotY = 0;
+
+    const applyTilt = () => {
+      rafId = null;
+      card.style.transform = `perspective(1400px) translate3d(0, -4px, 0) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+    };
+
+    const handleMouseMove = (e: MouseEvent) => {
+      const rect = card.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      rotY = x * 6; // max ±3deg
+      rotX = -y * 6; // max ±3deg
+      if (rafId === null) {
+        rafId = requestAnimationFrame(applyTilt);
+      }
+    };
+
+    const handleMouseLeave = () => {
+      rotX = 0;
+      rotY = 0;
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      card.style.transform = "perspective(1400px) translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg)";
+    };
+
+    card.addEventListener("mousemove", handleMouseMove, { passive: true });
+    card.addEventListener("mouseleave", handleMouseLeave, { passive: true });
+
+    return () => {
+      card.removeEventListener("mousemove", handleMouseMove);
+      card.removeEventListener("mouseleave", handleMouseLeave);
+      if (rafId !== null) cancelAnimationFrame(rafId);
+    };
+  }, [activeIndex, prefersReducedMotion, viewport, viewMode]);
 
   // Subtle mouse-responsive perspective on 3D stage (desktop only)
   useEffect(() => {
@@ -148,7 +211,7 @@ export default function ProjectsSlider() {
     setActiveIndex((prev) => (prev - 1 + count) % count);
   }, [count]);
 
-  // Autoplay every 5 seconds in Gallery mode when active
+  // Autoplay every 4 seconds in Gallery mode when active, visible, and not paused
   useEffect(() => {
     if (
       viewMode !== "gallery" ||
@@ -156,6 +219,7 @@ export default function ProjectsSlider() {
       isHovered ||
       isFocused ||
       !isInView ||
+      !isTabVisible ||
       prefersReducedMotion
     ) {
       return;
@@ -166,7 +230,7 @@ export default function ProjectsSlider() {
     }, AUTOPLAY_INTERVAL_MS);
 
     return () => clearInterval(timer);
-  }, [viewMode, isPaused, isHovered, isFocused, isInView, prefersReducedMotion, goNext]);
+  }, [viewMode, isPaused, isHovered, isFocused, isInView, isTabVisible, prefersReducedMotion, goNext]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowLeft") {
@@ -222,13 +286,13 @@ export default function ProjectsSlider() {
       }
       if (offset === -1 || offset === 1) {
         return {
-          transform: `translate3d(${offset * 86}%, 0, 0) scale(0.88)`,
-          opacity: 0.35,
+          transform: `translate3d(${offset * 86}%, 0, 0) scale(0.9)`,
+          opacity: 0.45,
           zIndex: 20,
         };
       }
       return {
-        transform: "translate3d(0, 0, 0) scale(0.75)",
+        transform: "translate3d(0, 0, 0) scale(0.8)",
         opacity: 0,
         zIndex: 10,
         pointerEvents: "none",
@@ -245,13 +309,13 @@ export default function ProjectsSlider() {
       }
       if (offset === -1 || offset === 1) {
         return {
-          transform: `translate3d(${offset * 46}%, 0, -90px) rotateY(${-offset * 14}deg) scale(0.84)`,
-          opacity: 0.62,
+          transform: `translate3d(${offset * 46}%, 0, -90px) rotateY(${-offset * 13}deg) scale(0.88)`,
+          opacity: 0.72,
           zIndex: 20,
         };
       }
       return {
-        transform: "translate3d(0, 0, -180px) rotateY(0deg) scale(0.7)",
+        transform: "translate3d(0, 0, -180px) rotateY(0deg) scale(0.72)",
         opacity: 0,
         zIndex: 10,
         pointerEvents: "none",
@@ -268,13 +332,13 @@ export default function ProjectsSlider() {
     }
     if (offset === -1 || offset === 1) {
       return {
-        transform: `translate3d(${offset * 56}%, 0, -140px) rotateY(${-offset * 22}deg) scale(0.82)`,
-        opacity: 0.68,
+        transform: `translate3d(${offset * 56}%, 0, -140px) rotateY(${-offset * 16}deg) scale(0.88)`,
+        opacity: 0.78,
         zIndex: 20,
       };
     }
     return {
-      transform: "translate3d(0, 0, -280px) rotateY(0deg) scale(0.66)",
+      transform: "translate3d(0, 0, -260px) rotateY(0deg) scale(0.7)",
       opacity: 0,
       zIndex: 10,
       pointerEvents: "none",
@@ -415,39 +479,42 @@ export default function ProjectsSlider() {
                       }}
                       style={{
                         ...cardStyle,
-                        transitionDuration: prefersReducedMotion ? "0ms" : "600ms",
+                        transitionDuration: prefersReducedMotion ? "0ms" : `${CAROUSEL_DURATION_MS}ms`,
                         transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)",
                       }}
-                      className={`absolute w-[84%] sm:w-[76%] md:w-[62%] lg:w-[58%] max-w-[700px] aspect-[16/10] rounded-xl overflow-hidden border bg-theme-surface transition-[transform,opacity,border-color] will-change-transform ${
-                        isCenter
-                          ? "border-theme-borderStrong shadow-lg"
-                          : "border-theme-border shadow-sm cursor-pointer hover:opacity-85"
+                      className={`absolute w-[84%] sm:w-[76%] md:w-[62%] lg:w-[58%] max-w-[700px] aspect-[16/10] transition-[transform,opacity] will-change-transform ${
+                        isCenter ? "" : "cursor-pointer"
                       }`}
                     >
                       {isCenter ? (
-                        <a
-                          href={project.liveUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          tabIndex={0}
-                          onClick={(e) => {
-                            if (isDraggingRef.current) e.preventDefault();
-                          }}
-                          className="group block relative w-full h-full focus:outline-none"
-                          aria-label={`Open ${project.title} live demo`}
+                        <div
+                          ref={centerTiltRef}
+                          className="w-full h-full rounded-xl overflow-hidden border border-theme-borderStrong hover:border-[var(--accent-color)]/60 bg-theme-surface shadow-md hover:shadow-lg transition-[transform,border-color,box-shadow] duration-250 ease-out will-change-transform"
                         >
-                          <Image
-                            src={project.image}
-                            alt={`${project.title} application screenshot`}
-                            fill
-                            priority={idx === 0}
-                            sizes="(max-width: 767px) 90vw, (max-width: 1023px) 65vw, 700px"
-                            className="object-cover object-top transition-transform duration-300 ease-out group-hover:scale-[1.02]"
-                            draggable={false}
-                          />
-                        </a>
+                          <a
+                            href={project.liveUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            tabIndex={0}
+                            onClick={(e) => {
+                              if (isDraggingRef.current) e.preventDefault();
+                            }}
+                            className="group block relative w-full h-full focus:outline-none"
+                            aria-label={`Open ${project.title} live demo`}
+                          >
+                            <Image
+                              src={project.image}
+                              alt={`${project.title} application screenshot`}
+                              fill
+                              priority={idx === 0}
+                              sizes="(max-width: 767px) 90vw, (max-width: 1023px) 65vw, 700px"
+                              className="object-cover object-top transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                              draggable={false}
+                            />
+                          </a>
+                        </div>
                       ) : (
-                        <div className="relative w-full h-full">
+                        <div className="relative w-full h-full rounded-xl overflow-hidden border border-theme-border hover:border-theme-borderStrong bg-theme-surface shadow-sm transition-colors duration-200">
                           <Image
                             src={project.image}
                             alt={`${project.title} application screenshot`}
