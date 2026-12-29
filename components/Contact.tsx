@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ArrowRight, CheckCircle2, Mail } from "lucide-react";
+import SectionReveal from "./SectionReveal";
 
 function GitHubIcon({ className }: { className?: string }) {
   return (
@@ -65,12 +66,12 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" className="py-20 md:py-28 bg-theme-bg border-b border-theme-border">
-      <div className="max-w-editorial mx-auto px-4 sm:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-          {/* Left Column: Heading & Contact Form */}
+    <section id="contact" className="py-20 md:py-28 bg-theme-bg">
+      <SectionReveal className="max-w-editorial mx-auto px-4 sm:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
+          {/* Left Column: Heading & Contrasting Form Card */}
           <div className="lg:col-span-7">
-            <p className="text-xs font-medium tracking-wide uppercase text-[var(--accent-color)] mb-2">
+            <p className="text-xs font-mono font-medium tracking-[0.18em] uppercase text-[var(--accent-color)] mb-2">
               Contact
             </p>
             <h2 className="font-editorial-serif text-[clamp(2.5rem,4.5vw,3.75rem)] font-normal tracking-tight text-theme-text leading-[1.05]">
@@ -80,128 +81,130 @@ export default function Contact() {
               I&apos;m open to software engineering internships, development opportunities, and freelance projects.
             </p>
 
-            {isSent ? (
-              <div
-                role="status"
-                aria-live="polite"
-                className="p-6 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-start gap-3 max-w-xl"
-              >
-                <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />
-                <div>
-                  <p className="font-semibold text-sm text-theme-text">Message sent</p>
-                  <p className="text-sm text-theme-secondary mt-1">
-                    Thank you for reaching out. I will reply to your email shortly.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setIsSent(false)}
-                    className="mt-3 text-xs font-medium text-[var(--accent-color)] hover:underline"
-                  >
-                    Send another message
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-4 max-w-xl">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="p-6 sm:p-8 rounded-xl bg-theme-surface border border-theme-border shadow-sm max-w-xl">
+              {isSent ? (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="p-5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-start gap-3"
+                >
+                  <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />
                   <div>
-                    <label htmlFor="contact-name" className="block text-xs font-medium text-theme-secondary mb-1.5">
-                      Name
+                    <p className="font-semibold text-sm text-theme-text">Message sent</p>
+                    <p className="text-sm text-theme-secondary mt-1">
+                      Thank you for reaching out. I will reply to your email shortly.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setIsSent(false)}
+                      className="mt-3 text-xs font-medium text-[var(--accent-color)] hover:underline"
+                    >
+                      Send another message
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <form onSubmit={handleSubmit} className="space-y-5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div>
+                      <label htmlFor="contact-name" className="block text-xs font-mono uppercase tracking-wider text-theme-secondary mb-2">
+                        Name
+                      </label>
+                      <input
+                        id="contact-name"
+                        name="name"
+                        type="text"
+                        required
+                        value={formData.name}
+                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                        placeholder="Your name"
+                        className="w-full px-4 min-h-[48px] rounded-md border border-theme-border bg-theme-elevated text-[15px] text-theme-text placeholder:text-theme-muted focus:outline-none focus:border-[var(--accent-color)] focus:ring-2 focus:ring-[var(--accent-color)]/20 transition-all duration-150"
+                      />
+                    </div>
+
+                    <div>
+                      <label htmlFor="contact-email" className="block text-xs font-mono uppercase tracking-wider text-theme-secondary mb-2">
+                        Email
+                      </label>
+                      <input
+                        id="contact-email"
+                        name="email"
+                        type="email"
+                        required
+                        value={formData.email}
+                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                        placeholder="you@example.com"
+                        className="w-full px-4 min-h-[48px] rounded-md border border-theme-border bg-theme-elevated text-[15px] text-theme-text placeholder:text-theme-muted focus:outline-none focus:border-[var(--accent-color)] focus:ring-2 focus:ring-[var(--accent-color)]/20 transition-all duration-150"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label htmlFor="contact-message" className="block text-xs font-mono uppercase tracking-wider text-theme-secondary mb-2">
+                      Message
                     </label>
-                    <input
-                      id="contact-name"
-                      name="name"
-                      type="text"
+                    <textarea
+                      id="contact-message"
+                      name="message"
                       required
-                      value={formData.name}
-                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      placeholder="Your name"
-                      className="w-full px-3.5 min-h-[44px] rounded-md border border-theme-border bg-theme-surface text-sm text-theme-text placeholder:text-theme-muted focus:outline-none focus:border-[var(--accent-color)] transition-colors"
+                      rows={5}
+                      value={formData.message}
+                      onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                      placeholder="Tell me about the role, project, or question..."
+                      className="w-full px-4 py-3 rounded-md border border-theme-border bg-theme-elevated text-[15px] text-theme-text placeholder:text-theme-muted focus:outline-none focus:border-[var(--accent-color)] focus:ring-2 focus:ring-[var(--accent-color)]/20 resize-y transition-all duration-150"
                     />
                   </div>
 
-                  <div>
-                    <label htmlFor="contact-email" className="block text-xs font-medium text-theme-secondary mb-1.5">
-                      Email
-                    </label>
-                    <input
-                      id="contact-email"
-                      name="email"
-                      type="email"
-                      required
-                      value={formData.email}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      placeholder="you@example.com"
-                      className="w-full px-3.5 min-h-[44px] rounded-md border border-theme-border bg-theme-surface text-sm text-theme-text placeholder:text-theme-muted focus:outline-none focus:border-[var(--accent-color)] transition-colors"
-                    />
+                  {errorMessage && (
+                    <div
+                      role="alert"
+                      aria-live="polite"
+                      className="p-3.5 rounded-md bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs"
+                    >
+                      {errorMessage}
+                    </div>
+                  )}
+
+                  <div className="pt-1">
+                    <button
+                      type="submit"
+                      disabled={isSubmitting}
+                      className="inline-flex items-center justify-center gap-2 px-6 min-h-[48px] rounded-md text-sm font-semibold bg-[var(--accent-color)] hover:bg-[var(--accent-hover)] text-white shadow-sm hover:shadow transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      <span>{isSubmitting ? "Sending..." : "Send message"}</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
                   </div>
-                </div>
-
-                <div>
-                  <label htmlFor="contact-message" className="block text-xs font-medium text-theme-secondary mb-1.5">
-                    Message
-                  </label>
-                  <textarea
-                    id="contact-message"
-                    name="message"
-                    required
-                    rows={4}
-                    value={formData.message}
-                    onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                    placeholder="Tell me about the role, project, or question..."
-                    className="w-full px-3.5 py-2.5 rounded-md border border-theme-border bg-theme-surface text-sm text-theme-text placeholder:text-theme-muted focus:outline-none focus:border-[var(--accent-color)] resize-y transition-colors"
-                  />
-                </div>
-
-                {errorMessage && (
-                  <div
-                    role="alert"
-                    aria-live="polite"
-                    className="p-3 rounded-md bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs"
-                  >
-                    {errorMessage}
-                  </div>
-                )}
-
-                <div className="pt-1">
-                  <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="inline-flex items-center gap-2 px-5 min-h-[44px] rounded-md text-sm font-medium bg-[var(--accent-color)] hover:bg-[var(--accent-hover)] text-white transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    <span>{isSubmitting ? "Sending..." : "Send message"}</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
-                </div>
-              </form>
-            )}
+                </form>
+              )}
+            </div>
           </div>
 
           {/* Right Column: Direct Channels */}
-          <div className="lg:col-span-5 lg:pt-14 space-y-8">
-            <div className="pb-6 border-b border-theme-border">
-              <h3 className="text-xs font-medium tracking-wide uppercase text-theme-muted mb-2">
-                Email
+          <div className="lg:col-span-5 lg:pt-20 space-y-6">
+            <div className="p-6 rounded-xl bg-theme-surface border border-theme-border shadow-xs">
+              <h3 className="text-xs font-mono font-semibold tracking-wider uppercase text-theme-muted mb-3">
+                Direct Email
               </h3>
               <a
                 href="mailto:manirajsharma193@gmail.com"
-                className="inline-flex items-center gap-2 text-base font-medium text-theme-text hover:text-[var(--accent-color)] transition-colors break-all"
+                className="link-underline inline-flex items-center gap-2.5 text-base font-medium text-theme-text hover:text-[var(--accent-color)] transition-colors break-all"
               >
                 <Mail className="w-4 h-4 text-[var(--accent-color)] shrink-0" />
                 <span>manirajsharma193@gmail.com</span>
               </a>
             </div>
 
-            <div>
-              <h3 className="text-xs font-medium tracking-wide uppercase text-theme-muted mb-3">
+            <div className="p-6 rounded-xl bg-theme-surface border border-theme-border shadow-xs">
+              <h3 className="text-xs font-mono font-semibold tracking-wider uppercase text-theme-muted mb-4">
                 Profiles
               </h3>
-              <div className="flex flex-col space-y-1">
+              <div className="flex flex-col space-y-2">
                 <a
                   href="https://github.com/maniraj989"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-3 min-h-[44px] text-sm text-theme-secondary hover:text-[var(--accent-color)] transition-colors"
+                  className="inline-flex items-center gap-3 min-h-[40px] text-sm font-medium text-theme-secondary hover:text-[var(--accent-color)] transition-colors"
                 >
                   <GitHubIcon className="w-4 h-4 shrink-0" />
                   <span>github.com/maniraj989</span>
@@ -210,7 +213,7 @@ export default function Contact() {
                   href="https://www.linkedin.com/in/maniraj-sharmma-221b69355/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-3 min-h-[44px] text-sm text-theme-secondary hover:text-[var(--accent-color)] transition-colors"
+                  className="inline-flex items-center gap-3 min-h-[40px] text-sm font-medium text-theme-secondary hover:text-[var(--accent-color)] transition-colors"
                 >
                   <LinkedInIcon className="w-4 h-4 shrink-0" />
                   <span>linkedin.com/in/maniraj-sharmma</span>
@@ -219,7 +222,7 @@ export default function Contact() {
             </div>
           </div>
         </div>
-      </div>
+      </SectionReveal>
     </section>
   );
 }

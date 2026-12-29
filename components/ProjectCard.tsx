@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useRef } from "react";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { Project } from "@/data/projects";
@@ -20,8 +23,61 @@ export default function ProjectCard({
   project: Project;
   index?: number;
 }) {
+  const cardRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const isFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    if (prefersReducedMotion || !isFinePointer) return;
+
+    const card = cardRef.current;
+    if (!card) return;
+
+    let rafId: number | null = null;
+    let rotX = 0;
+    let rotY = 0;
+
+    const applyTilt = () => {
+      rafId = null;
+      card.style.transform = `perspective(900px) translate3d(0, -4px, 0) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+    };
+
+    const handleMouseMove = (e: MouseEvent) => {
+      const rect = card.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      rotY = x * 4.5; // max ~2.25deg
+      rotX = -y * 4.5; // max ~2.25deg
+      if (rafId === null) {
+        rafId = requestAnimationFrame(applyTilt);
+      }
+    };
+
+    const handleMouseLeave = () => {
+      rotX = 0;
+      rotY = 0;
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      card.style.transform = "perspective(900px) translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg)";
+    };
+
+    card.addEventListener("mousemove", handleMouseMove, { passive: true });
+    card.addEventListener("mouseleave", handleMouseLeave, { passive: true });
+
+    return () => {
+      card.removeEventListener("mousemove", handleMouseMove);
+      card.removeEventListener("mouseleave", handleMouseLeave);
+      if (rafId !== null) cancelAnimationFrame(rafId);
+    };
+  }, []);
+
   return (
-    <article className="flex flex-col justify-between h-full rounded-lg border border-theme-border bg-theme-surface overflow-hidden">
+    <article
+      ref={cardRef}
+      className="group flex flex-col justify-between h-full rounded-xl border border-theme-border hover:border-theme-borderStrong bg-theme-surface shadow-sm hover:shadow-md overflow-hidden transition-[border-color,box-shadow,transform] duration-200 ease-out will-change-transform"
+    >
       <div>
         <a
           href={project.liveUrl}
@@ -29,19 +85,19 @@ export default function ProjectCard({
           rel="noopener noreferrer"
           className="block border-b border-theme-border bg-theme-elevated overflow-hidden"
         >
-          <div className="relative aspect-[16/10] w-full">
+          <div className="relative aspect-[16/10] w-full overflow-hidden">
             <Image
               src={project.image}
               alt={`${project.title} application screenshot`}
               fill
-              sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 400px"
-              className="object-cover object-top"
+              sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 420px"
+              className="object-cover object-top transition-transform duration-300 ease-out group-hover:scale-[1.03]"
             />
           </div>
         </a>
 
-        <div className="p-5 sm:p-6">
-          <h3 className="font-sans font-semibold text-xl sm:text-[22px] text-theme-text tracking-tight">
+        <div className="p-6">
+          <h3 className="font-sans font-semibold text-xl sm:text-[22px] text-theme-text tracking-tight group-hover:text-[var(--accent-color)] transition-colors duration-200">
             {project.title}
           </h3>
 
@@ -53,7 +109,7 @@ export default function ProjectCard({
             {project.technologies.map((tech) => (
               <span
                 key={tech}
-                className="px-2 py-0.5 text-xs font-mono text-theme-secondary bg-theme-elevated rounded border border-theme-border"
+                className="px-2.5 py-0.5 text-xs font-mono text-theme-secondary bg-theme-elevated rounded border border-theme-border"
               >
                 {tech}
               </span>
@@ -62,22 +118,22 @@ export default function ProjectCard({
         </div>
       </div>
 
-      <div className="px-5 sm:px-6 pb-5 pt-3 border-t border-theme-border/60 flex items-center gap-6">
+      <div className="px-6 pb-5 pt-3.5 border-t border-theme-border/70 flex items-center gap-6">
         <a
           href={project.liveUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 min-h-[40px] text-sm font-medium text-theme-text hover:text-[var(--accent-color)] transition-colors"
+          className="group/link link-underline inline-flex items-center gap-1.5 min-h-[36px] text-sm font-medium text-theme-text hover:text-[var(--accent-color)] transition-colors duration-150"
         >
           <span>Live Demo</span>
-          <ArrowUpRight className="w-4 h-4" />
+          <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5" />
         </a>
 
         <a
           href={project.githubUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 min-h-[40px] text-sm font-medium text-theme-secondary hover:text-theme-text transition-colors"
+          className="link-underline inline-flex items-center gap-1.5 min-h-[36px] text-sm font-medium text-theme-secondary hover:text-theme-text transition-colors duration-150"
         >
           <GitHubIcon className="w-4 h-4" />
           <span>GitHub</span>

@@ -7,6 +7,7 @@ import ToolsGrid from "@/components/ToolsGrid";
 import GithubActivity from "@/components/GithubActivity";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
+import BackToTop from "@/components/BackToTop";
 
 export default function Home() {
   return (
@@ -39,6 +40,7 @@ export default function Home() {
 
       {/* 9. Footer */}
       <Footer />
+      <BackToTop />
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Download, Menu, X } from "lucide-react";
 import ThemeSwitcher from "./ThemeSwitcher";
+import MagneticWrapper from "./MagneticButton";
 
 const navLinks = [
   { name: "Work", href: "/#work" },
@@ -51,10 +52,10 @@ export default function Navbar() {
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-200 ${
+      className={`hero-anim-fade fixed top-0 left-0 right-0 z-50 transition-[background-color,border-color,box-shadow] duration-200 ${
         scrolled
-          ? "bg-theme-bg/95 border-b border-theme-border"
-          : "bg-theme-bg/80 border-b border-transparent"
+          ? "bg-theme-bg/95 border-b border-theme-border shadow-xs"
+          : "bg-theme-bg/85 border-b border-transparent"
       }`}
     >
       <div className="max-w-editorial mx-auto px-4 sm:px-8 h-16 flex items-center justify-between">
@@ -78,16 +79,16 @@ export default function Navbar() {
                 className={`text-[14px] font-medium transition-colors duration-150 py-2 relative ${
                   isActive
                     ? "text-[var(--accent-color)]"
-                    : "text-theme-secondary hover:text-theme-text"
+                    : "text-theme-secondary hover:text-theme-text link-underline"
                 }`}
               >
                 {link.name}
-                {isActive && (
-                  <span
-                    className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-[var(--accent-color)]"
-                    aria-hidden="true"
-                  />
-                )}
+                <span
+                  className={`absolute bottom-0 left-0 right-0 h-[1.5px] bg-[var(--accent-color)] transition-transform duration-200 ease-out origin-left ${
+                    isActive ? "scale-x-100" : "scale-x-0"
+                  }`}
+                  aria-hidden="true"
+                />
               </a>
             );
           })}
@@ -97,15 +98,17 @@ export default function Navbar() {
         <div className="hidden lg:flex items-center gap-3">
           <ThemeSwitcher />
 
-          <a
-            href="/resume/Maniraj-Sharma-Resume.pdf"
-            download="Maniraj-Sharma-Resume.pdf"
-            className="inline-flex items-center gap-2 px-3.5 h-9 rounded-md text-[14px] font-medium text-theme-text bg-theme-surface border border-theme-border hover:border-theme-borderStrong hover:bg-theme-elevated transition-colors duration-150"
-            title="Download Resume (PDF)"
-          >
-            <span>Resume</span>
-            <Download className="w-3.5 h-3.5 text-[var(--accent-color)]" />
-          </a>
+          <MagneticWrapper maxOffset={2.5}>
+            <a
+              href="/resume/Maniraj-Sharma-Resume.pdf"
+              download="Maniraj-Sharma-Resume.pdf"
+              className="group inline-flex items-center gap-2 px-3.5 h-9 rounded-md text-[14px] font-medium text-theme-text bg-theme-surface border border-theme-border hover:border-theme-borderStrong hover:bg-theme-elevated transition-all duration-150 active:scale-[0.98]"
+              title="Download Resume (PDF)"
+            >
+              <span>Resume</span>
+              <Download className="w-3.5 h-3.5 text-[var(--accent-color)] transition-transform duration-150 group-hover:translate-y-0.5" />
+            </a>
+          </MagneticWrapper>
         </div>
 
         {/* Mobile / Tablet Controls */}

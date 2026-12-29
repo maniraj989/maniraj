@@ -1,13 +1,65 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export default function CodeVisual() {
   const [activeTab, setActiveTab] = useState<"dev" | "arch">("dev");
+  const cardRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const isFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    if (prefersReducedMotion || !isFinePointer) return;
+
+    const card = cardRef.current;
+    if (!card) return;
+
+    let rafId: number | null = null;
+    let rotX = 0;
+    let rotY = 0;
+
+    const applyTilt = () => {
+      rafId = null;
+      card.style.transform = `perspective(1000px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+    };
+
+    const handleMouseMove = (e: MouseEvent) => {
+      const rect = card.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      rotY = x * 3; // max +/- 1.5deg
+      rotX = -y * 3; // max +/- 1.5deg
+      if (rafId === null) {
+        rafId = requestAnimationFrame(applyTilt);
+      }
+    };
+
+    const handleMouseLeave = () => {
+      rotX = 0;
+      rotY = 0;
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      card.style.transform = "perspective(1000px) rotateX(0deg) rotateY(0deg)";
+    };
+
+    card.addEventListener("mousemove", handleMouseMove, { passive: true });
+    card.addEventListener("mouseleave", handleMouseLeave, { passive: true });
+
+    return () => {
+      card.removeEventListener("mousemove", handleMouseMove);
+      card.removeEventListener("mouseleave", handleMouseLeave);
+      if (rafId !== null) cancelAnimationFrame(rafId);
+    };
+  }, []);
 
   return (
     <div className="w-full max-w-[540px] mx-auto lg:mx-0 lg:ml-auto">
-      <div className="rounded-lg overflow-hidden bg-theme-surface border border-theme-border shadow-sm">
+      <div
+        ref={cardRef}
+        className="rounded-lg overflow-hidden bg-theme-surface border border-theme-border hover:border-theme-borderStrong shadow-sm hover:shadow-md transition-[border-color,box-shadow,transform] duration-200 ease-out will-change-transform"
+      >
         {/* Window Chrome */}
         <div className="grid grid-cols-3 items-center px-4 py-2.5 bg-theme-elevated border-b border-theme-border">
           <div className="flex items-center gap-1.5" aria-hidden="true">
@@ -23,44 +75,57 @@ export default function CodeVisual() {
           <div />
         </div>
 
-        {/* File Tabs */}
+        {/* File Tabs with Smooth Active Underline */}
         <div
           role="tablist"
           aria-label="Developer profile files"
-          className="flex items-center border-b border-theme-border bg-theme-surface text-xs font-mono"
+          className="relative flex items-center border-b border-theme-border bg-theme-surface text-xs font-mono"
         >
           <button
             type="button"
             role="tab"
             aria-selected={activeTab === "dev"}
             onClick={() => setActiveTab("dev")}
-            className={`px-4 py-2 border-r border-theme-border transition-colors duration-150 ${
+            className={`relative px-4 py-2.5 border-r border-theme-border transition-colors duration-200 ${
               activeTab === "dev"
-                ? "bg-theme-elevated text-theme-text font-medium border-t-2 border-t-[var(--accent-color)]"
-                : "text-theme-secondary hover:text-theme-text border-t-2 border-t-transparent"
+                ? "bg-theme-elevated text-theme-text font-medium"
+                : "text-theme-secondary hover:text-theme-text"
             }`}
           >
-            developer.ts
+            <span>developer.ts</span>
+            <span
+              aria-hidden="true"
+              className={`absolute left-0 right-0 bottom-0 h-[2px] bg-[var(--accent-color)] transition-transform duration-200 ease-out origin-left ${
+                activeTab === "dev" ? "scale-x-100" : "scale-x-0"
+              }`}
+            />
           </button>
           <button
             type="button"
             role="tab"
             aria-selected={activeTab === "arch"}
             onClick={() => setActiveTab("arch")}
-            className={`px-4 py-2 border-r border-theme-border transition-colors duration-150 ${
+            className={`relative px-4 py-2.5 border-r border-theme-border transition-colors duration-200 ${
               activeTab === "arch"
-                ? "bg-theme-elevated text-theme-text font-medium border-t-2 border-t-[var(--accent-color)]"
-                : "text-theme-secondary hover:text-theme-text border-t-2 border-t-transparent"
+                ? "bg-theme-elevated text-theme-text font-medium"
+                : "text-theme-secondary hover:text-theme-text"
             }`}
           >
-            architecture.json
+            <span>architecture.json</span>
+            <span
+              aria-hidden="true"
+              className={`absolute left-0 right-0 bottom-0 h-[2px] bg-[var(--accent-color)] transition-transform duration-200 ease-out origin-left ${
+                activeTab === "arch" ? "scale-x-100" : "scale-x-0"
+              }`}
+            />
           </button>
         </div>
 
-        {/* Code Content */}
+        {/* Code Content with Smooth Tab Transition */}
         <div
+          key={activeTab}
           role="tabpanel"
-          className="p-4 sm:p-5 font-mono text-xs leading-relaxed text-theme-text select-text overflow-x-auto no-scrollbar"
+          className="tab-fade-slide p-4 sm:p-5 font-mono text-xs leading-relaxed text-theme-text select-text overflow-x-auto no-scrollbar"
         >
           {activeTab === "dev" ? (
             <div className="space-y-1.5 min-w-[400px]">

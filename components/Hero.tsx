@@ -1,5 +1,7 @@
 import { ArrowDown, Mail } from "lucide-react";
 import CodeVisual from "./CodeVisual";
+import HeroSpotlight from "./HeroSpotlight";
+import MagneticWrapper from "./MagneticButton";
 
 function GitHubIcon({ className }: { className?: string }) {
   return (
@@ -25,13 +27,18 @@ export default function Hero() {
   return (
     <section
       id="hero"
-      className="pt-28 pb-16 md:pt-32 md:pb-24 border-b border-theme-border"
+      className="relative overflow-hidden pt-28 pb-16 md:pt-32 md:pb-24 border-b border-theme-border"
     >
-      <div className="max-w-editorial mx-auto px-4 sm:px-8">
+      <HeroSpotlight />
+
+      <div className="relative max-w-editorial mx-auto px-4 sm:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-[1.22fr_1fr] gap-12 lg:gap-14 xl:gap-16 items-center">
           {/* Left Column (~55%): Editorial Typography & Actions */}
           <div className="flex flex-col justify-center">
-            <div className="inline-flex items-center gap-2 mb-6">
+            <div
+              className="hero-anim-fade inline-flex items-center gap-2 mb-6"
+              style={{ animationDelay: "80ms" }}
+            >
               <span className="w-2 h-2 rounded-sm bg-emerald-500 shrink-0" aria-hidden="true" />
               <span className="text-[11px] font-mono tracking-[0.18em] uppercase text-theme-secondary">
                 AVAILABLE FOR ENGINEERING OPPORTUNITIES
@@ -39,41 +46,63 @@ export default function Hero() {
             </div>
 
             <h1 className="font-editorial-serif text-[clamp(3.75rem,9vw,8.75rem)] font-normal tracking-tight text-theme-text leading-[0.92]">
-              Maniraj <br />
-              <span className="italic">Sharma</span>
-              <span className="text-[var(--accent-color)]">.</span>
+              <span
+                className="hero-anim-up block"
+                style={{ animationDelay: "150ms" }}
+              >
+                Maniraj
+              </span>
+              <span
+                className="hero-anim-up block italic"
+                style={{ animationDelay: "230ms" }}
+              >
+                Sharma<span className="not-italic text-[var(--accent-color)]">.</span>
+              </span>
             </h1>
 
-            <p className="mt-7 mb-4 text-xs font-mono font-semibold tracking-[0.2em] text-theme-secondary uppercase">
+            <p
+              className="hero-anim-up mt-7 mb-4 text-xs font-mono font-semibold tracking-[0.2em] text-theme-secondary uppercase"
+              style={{ animationDelay: "310ms" }}
+            >
               FULL-STACK DEVELOPER · BACKEND &amp; SOFTWARE ENGINEERING
             </p>
 
-            <p className="text-theme-secondary text-base sm:text-[17px] leading-relaxed max-w-lg mb-8">
+            <p
+              className="hero-anim-up text-theme-secondary text-base sm:text-[17px] leading-relaxed max-w-lg mb-8"
+              style={{ animationDelay: "360ms" }}
+            >
               Building practical web applications, business systems, and backend services with clean architecture, responsive interfaces, and reliable engineering.
             </p>
 
-            <div className="flex flex-wrap items-center gap-3.5 sm:gap-4">
-              <a
-                href="#work"
-                className="inline-flex items-center gap-2 px-5 min-h-[44px] rounded-md text-xs sm:text-sm font-medium bg-[var(--accent-color)] hover:bg-[var(--accent-hover)] text-white transition-colors duration-150"
-              >
-                <span>View Projects</span>
-                <ArrowDown className="w-4 h-4" />
-              </a>
+            <div
+              className="hero-anim-up flex flex-wrap items-center gap-3.5 sm:gap-4"
+              style={{ animationDelay: "430ms" }}
+            >
+              <MagneticWrapper maxOffset={3}>
+                <a
+                  href="#work"
+                  className="group inline-flex items-center gap-2 px-5 min-h-[44px] rounded-md text-xs sm:text-sm font-medium bg-[var(--accent-color)] hover:bg-[var(--accent-hover)] text-white shadow-xs transition-all duration-200 active:scale-[0.98]"
+                >
+                  <span>View Projects</span>
+                  <ArrowDown className="w-4 h-4 transition-transform duration-200 group-hover:translate-y-0.5" />
+                </a>
+              </MagneticWrapper>
 
-              <a
-                href="#contact"
-                className="inline-flex items-center gap-2 px-5 min-h-[44px] rounded-md text-xs sm:text-sm font-medium bg-theme-surface hover:bg-theme-elevated text-theme-text border border-theme-border hover:border-theme-borderStrong transition-colors duration-150"
-              >
-                <span>Get in Touch</span>
-              </a>
+              <MagneticWrapper maxOffset={3}>
+                <a
+                  href="#contact"
+                  className="inline-flex items-center gap-2 px-5 min-h-[44px] rounded-md text-xs sm:text-sm font-medium bg-theme-surface hover:bg-theme-elevated text-theme-text border border-theme-border hover:border-theme-borderStrong transition-all duration-200 active:scale-[0.98]"
+                >
+                  <span>Get in Touch</span>
+                </a>
+              </MagneticWrapper>
 
               <div className="flex items-center gap-1.5 pl-1 sm:pl-2">
                 <a
                   href="https://github.com/maniraj989"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center w-10 h-10 rounded-md text-theme-secondary hover:text-[var(--accent-color)] transition-colors duration-150"
+                  className="inline-flex items-center justify-center w-10 h-10 rounded-md text-theme-secondary hover:text-[var(--accent-color)] hover:-translate-y-0.5 transition-all duration-150"
                   aria-label="GitHub Profile"
                 >
                   <GitHubIcon className="w-[18px] h-[18px]" />
@@ -82,14 +111,14 @@ export default function Hero() {
                   href="https://www.linkedin.com/in/maniraj-sharmma-221b69355/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center w-10 h-10 rounded-md text-theme-secondary hover:text-[var(--accent-color)] transition-colors duration-150"
+                  className="inline-flex items-center justify-center w-10 h-10 rounded-md text-theme-secondary hover:text-[var(--accent-color)] hover:-translate-y-0.5 transition-all duration-150"
                   aria-label="LinkedIn Profile"
                 >
                   <LinkedInIcon className="w-[18px] h-[18px]" />
                 </a>
                 <a
                   href="mailto:manirajsharma193@gmail.com"
-                  className="inline-flex items-center justify-center w-10 h-10 rounded-md text-theme-secondary hover:text-[var(--accent-color)] transition-colors duration-150"
+                  className="inline-flex items-center justify-center w-10 h-10 rounded-md text-theme-secondary hover:text-[var(--accent-color)] hover:-translate-y-0.5 transition-all duration-150"
                   aria-label="Email Maniraj Sharma"
                 >
                   <Mail className="w-[18px] h-[18px]" />
@@ -99,7 +128,10 @@ export default function Hero() {
           </div>
 
           {/* Right Column (~45%): Interactive Developer Code Editor */}
-          <div className="w-full">
+          <div
+            className="hero-anim-right w-full"
+            style={{ animationDelay: "460ms" }}
+          >
             <CodeVisual />
           </div>
         </div>

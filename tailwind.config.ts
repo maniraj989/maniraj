@@ -12,6 +12,7 @@ export default {
       colors: {
         theme: {
           bg: "var(--bg-main)",
+          alt: "var(--bg-alt)",
           surface: "var(--bg-surface)",
           elevated: "var(--bg-surface-elevated)",
           text: "var(--text-main)",

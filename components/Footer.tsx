@@ -22,31 +22,31 @@ function LinkedInIcon({ className }: { className?: string }) {
 
 export default function Footer() {
   return (
-    <footer className="py-12 bg-theme-bg text-theme-text">
+    <footer className="py-14 bg-theme-alt text-theme-text border-t border-theme-border">
       <div className="max-w-editorial mx-auto px-4 sm:px-8">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-8 border-b border-theme-border">
           <Link
             href="/#hero"
-            className="font-sans font-semibold text-[15px] tracking-tight text-theme-text hover:text-[var(--accent-color)] transition-colors"
+            className="font-sans font-semibold text-base tracking-tight text-theme-text hover:text-[var(--accent-color)] transition-colors"
           >
             Maniraj Sharma
           </Link>
 
           <nav aria-label="Footer Navigation" className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-theme-secondary">
-            <a href="/#work" className="hover:text-theme-text transition-colors py-1">Work</a>
-            <a href="/#about" className="hover:text-theme-text transition-colors py-1">About</a>
-            <a href="/#experience" className="hover:text-theme-text transition-colors py-1">Experience</a>
-            <a href="/#skills" className="hover:text-theme-text transition-colors py-1">Skills</a>
-            <a href="/#contact" className="hover:text-theme-text transition-colors py-1">Contact</a>
-            <Link href="/resume" className="hover:text-theme-text transition-colors py-1">Resume</Link>
+            <a href="/#work" className="link-underline hover:text-theme-text transition-colors py-1">Work</a>
+            <a href="/#about" className="link-underline hover:text-theme-text transition-colors py-1">About</a>
+            <a href="/#experience" className="link-underline hover:text-theme-text transition-colors py-1">Experience</a>
+            <a href="/#skills" className="link-underline hover:text-theme-text transition-colors py-1">Skills</a>
+            <a href="/#contact" className="link-underline hover:text-theme-text transition-colors py-1">Contact</a>
+            <Link href="/resume" className="link-underline hover:text-theme-text transition-colors py-1">Resume</Link>
           </nav>
 
-          <div className="flex items-center gap-3 text-theme-secondary">
+          <div className="flex items-center gap-2 text-theme-secondary">
             <a
               href="https://github.com/maniraj989"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center w-9 h-9 rounded-md hover:text-theme-text hover:bg-theme-surface transition-colors"
+              className="inline-flex items-center justify-center w-9 h-9 rounded-md bg-theme-surface border border-theme-border hover:text-theme-text hover:border-[var(--accent-color)]/60 hover:-translate-y-0.5 transition-all duration-150"
               aria-label="GitHub Profile"
             >
               <GitHubIcon className="w-4 h-4" />
@@ -55,21 +55,21 @@ export default function Footer() {
               href="https://www.linkedin.com/in/maniraj-sharmma-221b69355/"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center w-9 h-9 rounded-md hover:text-theme-text hover:bg-theme-surface transition-colors"
+              className="inline-flex items-center justify-center w-9 h-9 rounded-md bg-theme-surface border border-theme-border hover:text-theme-text hover:border-[var(--accent-color)]/60 hover:-translate-y-0.5 transition-all duration-150"
               aria-label="LinkedIn Profile"
             >
               <LinkedInIcon className="w-4 h-4" />
             </a>
             <a
               href="mailto:manirajsharma193@gmail.com"
-              className="text-sm hover:text-theme-text transition-colors px-2 py-1"
+              className="inline-flex items-center justify-center px-3 h-9 rounded-md bg-theme-surface border border-theme-border text-xs font-mono hover:text-theme-text hover:border-[var(--accent-color)]/60 hover:-translate-y-0.5 transition-all duration-150"
             >
               Email
             </a>
           </div>
         </div>
 
-        <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between text-xs text-theme-muted gap-2">
+        <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between text-xs font-mono text-theme-muted gap-2">
           <p>© 2026 Maniraj Sharma. All rights reserved.</p>
           <p>Built with Next.js &amp; TypeScript.</p>
         </div>

@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import { ArrowUpRight, BookOpen, Calendar, GitCommit } from "lucide-react";
 import {
   fetchGitHubCalendarData,
   fetchGitHubUserData,
@@ -9,8 +9,49 @@ import {
   WeekContributions,
   MonthLabel,
 } from "@/lib/github";
+import SectionReveal from "./SectionReveal";
+
+function useCountUp(target: number | null, active: boolean, duration = 600): number | null {
+  const [display, setDisplay] = useState<number | null>(null);
+  const hasAnimatedRef = useRef(false);
+
+  useEffect(() => {
+    if (target === null || !active) return;
+
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReducedMotion || hasAnimatedRef.current) {
+      setDisplay(target);
+      hasAnimatedRef.current = true;
+      return;
+    }
+
+    hasAnimatedRef.current = true;
+    let rafId: number;
+    const startTime = performance.now();
+
+    const tick = (now: number) => {
+      const elapsed = now - startTime;
+      const t = Math.min(1, elapsed / duration);
+      const eased = 1 - Math.pow(1 - t, 3); // cubic ease-out
+      setDisplay(Math.round(eased * target));
+      if (t < 1) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        setDisplay(target);
+      }
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [target, active, duration]);
+
+  return display;
+}
 
 export default function GithubActivity() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const [isInView, setIsInView] = useState(false);
+
   const [stats, setStats] = useState<GitHubStats | null>(null);
   const [weeks, setWeeks] = useState<WeekContributions[]>([]);
   const [monthLabels, setMonthLabels] = useState<MonthLabel[]>([]);
@@ -19,6 +60,27 @@ export default function GithubActivity() {
   const [isCached, setIsCached] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [hasError, setHasError] = useState<boolean>(false);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setIsInView(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsInView(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.12 }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     let isMounted = true;
@@ -70,6 +132,11 @@ export default function GithubActivity() {
     };
   }, []);
 
+  const canAnimateNumbers = isInView && !isLoading && !hasError;
+  const animatedContributions = useCountUp(totalContributions, canAnimateNumbers);
+  const animatedRepos = useCountUp(stats ? stats.publicRepos : null, isInView && !isLoading && stats !== null);
+  const animatedActiveDays = useCountUp(activeDays, canAnimateNumbers);
+
   const getCellColor = (level: number) => {
     switch (level) {
       case 1:
@@ -101,12 +168,12 @@ export default function GithubActivity() {
   };
 
   return (
-    <section id="github" className="py-20 md:py-28 bg-theme-bg border-b border-theme-border">
-      <div className="max-w-editorial mx-auto px-4 sm:px-8">
+    <section ref={sectionRef} id="github" className="py-20 md:py-28 bg-theme-alt border-b border-theme-border">
+      <SectionReveal className="max-w-editorial mx-auto px-4 sm:px-8">
         {/* Section Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 pb-6 border-b border-theme-border">
           <div>
-            <p className="text-xs font-medium tracking-wide uppercase text-[var(--accent-color)] mb-2">
+            <p className="text-xs font-mono font-medium tracking-[0.18em] uppercase text-[var(--accent-color)] mb-2">
               Open Source
             </p>
             <h2 className="font-editorial-serif text-[clamp(2.5rem,4.5vw,3.75rem)] font-normal tracking-tight text-theme-text leading-[1.05]">
@@ -118,41 +185,62 @@ export default function GithubActivity() {
             href={stats?.profileUrl || "https://github.com/maniraj989"}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-medium text-theme-secondary hover:text-[var(--accent-color)] transition-colors shrink-0"
+            className="link-underline inline-flex items-center gap-1.5 min-h-[36px] text-sm font-medium text-theme-secondary hover:text-theme-text transition-colors shrink-0"
           >
             <span>github.com/maniraj989</span>
             <ArrowUpRight className="w-4 h-4" />
           </a>
         </div>
 
-        {/* Compact Metrics Strip */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-          <div className="px-4 py-3.5 rounded-lg bg-theme-surface border border-theme-border flex items-baseline justify-between">
-            <span className="text-xs text-theme-muted">Contributions (last year)</span>
-            <span className="text-lg font-mono font-semibold text-theme-text">
-              {isLoading ? "—" : totalContributions !== null ? totalContributions : "Unavailable"}
-            </span>
+        {/* Genuine GitHub Statistics */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-6">
+          <div className="p-5 rounded-xl bg-theme-surface border border-theme-border shadow-xs flex items-center gap-4">
+            <div className="w-11 h-11 rounded-lg bg-theme-elevated border border-theme-border flex items-center justify-center shrink-0">
+              <GitCommit className="w-5 h-5 text-[var(--accent-color)]" aria-hidden="true" />
+            </div>
+            <div>
+              <div className="text-2xl sm:text-3xl font-mono font-bold text-theme-text tracking-tight tabular-nums">
+                {isLoading ? "—" : animatedContributions !== null ? animatedContributions : "N/A"}
+              </div>
+              <div className="text-xs text-theme-secondary mt-0.5">
+                Contributions (last year)
+              </div>
+            </div>
           </div>
 
-          <div className="px-4 py-3.5 rounded-lg bg-theme-surface border border-theme-border flex items-baseline justify-between">
-            <span className="text-xs text-theme-muted">Public repositories</span>
-            <span className="text-lg font-mono font-semibold text-theme-text">
-              {isLoading ? "—" : stats ? stats.publicRepos : "Unavailable"}
-            </span>
+          <div className="p-5 rounded-xl bg-theme-surface border border-theme-border shadow-xs flex items-center gap-4">
+            <div className="w-11 h-11 rounded-lg bg-theme-elevated border border-theme-border flex items-center justify-center shrink-0">
+              <BookOpen className="w-5 h-5 text-theme-text" aria-hidden="true" />
+            </div>
+            <div>
+              <div className="text-2xl sm:text-3xl font-mono font-bold text-theme-text tracking-tight tabular-nums">
+                {isLoading ? "—" : animatedRepos !== null ? animatedRepos : "N/A"}
+              </div>
+              <div className="text-xs text-theme-secondary mt-0.5">
+                Public repositories
+              </div>
+            </div>
           </div>
 
-          <div className="px-4 py-3.5 rounded-lg bg-theme-surface border border-theme-border flex items-baseline justify-between">
-            <span className="text-xs text-theme-muted">Active commit days</span>
-            <span className="text-lg font-mono font-semibold text-theme-text">
-              {isLoading ? "—" : activeDays !== null ? activeDays : "Unavailable"}
-            </span>
+          <div className="p-5 rounded-xl bg-theme-surface border border-theme-border shadow-xs flex items-center gap-4">
+            <div className="w-11 h-11 rounded-lg bg-theme-elevated border border-theme-border flex items-center justify-center shrink-0">
+              <Calendar className="w-5 h-5 text-emerald-500" aria-hidden="true" />
+            </div>
+            <div>
+              <div className="text-2xl sm:text-3xl font-mono font-bold text-theme-text tracking-tight tabular-nums">
+                {isLoading ? "—" : animatedActiveDays !== null ? animatedActiveDays : "N/A"}
+              </div>
+              <div className="text-xs text-theme-secondary mt-0.5">
+                Active commit days
+              </div>
+            </div>
           </div>
         </div>
 
         {/* Contribution Graph Container */}
-        <div className="p-4 sm:p-6 rounded-lg bg-theme-surface border border-theme-border">
+        <div className="p-5 sm:p-7 rounded-xl bg-theme-surface border border-theme-border shadow-sm">
           {isLoading ? (
-            <div className="py-12 text-center text-sm text-theme-muted" role="status">
+            <div className="py-12 text-center text-sm text-theme-secondary" role="status">
               Loading GitHub contribution history...
             </div>
           ) : hasError ? (
@@ -173,14 +261,14 @@ export default function GithubActivity() {
           ) : (
             <>
               <div className="overflow-x-auto no-scrollbar pb-2">
-                <div className="min-w-[720px]">
+                <div className="min-w-[740px]">
                   {/* Month Labels */}
-                  <div className="relative h-4 mb-2 pl-8">
+                  <div className="relative h-4 mb-2.5 pl-8">
                     {monthLabels.map((m, idx) => (
                       <span
                         key={`${m.label}-${idx}`}
-                        style={{ left: `${32 + m.colIndex * 13.5}px` }}
-                        className="absolute text-[10px] font-mono text-theme-muted select-none"
+                        style={{ left: `${32 + m.colIndex * 14}px` }}
+                        className="absolute text-[11px] font-mono text-theme-secondary select-none"
                       >
                         {m.label}
                       </span>
@@ -188,21 +276,21 @@ export default function GithubActivity() {
                   </div>
 
                   {/* Day Grid */}
-                  <div className="flex gap-[3.5px]">
-                    <div className="flex flex-col justify-between text-[10px] text-theme-muted font-mono pr-2 select-none h-[96px]">
+                  <div className="flex gap-[4px]">
+                    <div className="flex flex-col justify-between text-[10px] text-theme-muted font-mono pr-2 select-none h-[98px]">
                       <span>Mon</span>
                       <span>Wed</span>
                       <span>Fri</span>
                     </div>
 
-                    <div className="flex gap-[3.5px]">
+                    <div className="flex gap-[4px]">
                       {weeks.map((week, wIdx) => (
-                        <div key={wIdx} className="flex flex-col gap-[3.5px]">
+                        <div key={wIdx} className="flex flex-col gap-[4px]">
                           {week.days.map((day, dIdx) => (
                             <div
                               key={`${day.date}-${dIdx}`}
                               title={formatDateTooltip(day.date, day.count)}
-                              className={`w-[10px] h-[10px] rounded-[2px] transition-opacity duration-150 hover:opacity-80 ${getCellColor(
+                              className={`w-[10px] h-[10px] rounded-[2px] transition-transform duration-150 hover:scale-125 hover:relative hover:z-10 ${getCellColor(
                                 day.level
                               )}`}
                             />
@@ -215,9 +303,9 @@ export default function GithubActivity() {
               </div>
 
               {/* Footer & Legend */}
-              <div className="mt-4 pt-3 border-t border-theme-border flex flex-wrap items-center justify-between gap-3 text-xs text-theme-muted">
-                <div className="flex items-center gap-2">
-                  <span>52-week contribution graph</span>
+              <div className="mt-5 pt-4 border-t border-theme-border flex flex-wrap items-center justify-between gap-3 text-xs text-theme-secondary">
+                <div className="flex items-center gap-2.5">
+                  <span>52-week contribution timeline</span>
                   {isCached && (
                     <span className="px-2 py-0.5 rounded bg-theme-elevated border border-theme-border text-[11px] font-mono text-theme-secondary">
                       Cached data
@@ -238,7 +326,7 @@ export default function GithubActivity() {
             </>
           )}
         </div>
-      </div>
+      </SectionReveal>
     </section>
   );
 }

@@ -8,25 +8,32 @@ export default function BackToTop() {
 
   useEffect(() => {
     const handleScroll = () => {
-      setVisible(window.scrollY > 400);
+      setVisible(window.scrollY > 480);
     };
 
+    handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({
+      top: 0,
+      behavior: prefersReducedMotion ? "auto" : "smooth",
+    });
   };
-
-  if (!visible) return null;
 
   return (
     <button
       type="button"
       onClick={scrollToTop}
-      className="fixed bottom-6 right-6 z-40 p-2.5 rounded-md bg-theme-surface border border-theme-border shadow-md text-theme-text hover:border-theme-borderStrong transition-all duration-150 active:scale-95"
       aria-label="Scroll back to top"
+      title="Back to top"
+      tabIndex={visible ? 0 : -1}
+      className={`fixed bottom-6 right-6 z-40 inline-flex items-center justify-center w-10 h-10 rounded-md bg-theme-surface border border-theme-border shadow-sm text-theme-secondary hover:text-theme-text hover:border-[var(--accent-color)]/60 hover:-translate-y-0.5 transition-all duration-200 active:scale-95 ${
+        visible ? "opacity-100 translate-y-0 pointer-events-auto" : "opacity-0 translate-y-2 pointer-events-none"
+      }`}
     >
       <ArrowUp className="w-4 h-4" />
     </button>

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Instrument_Serif, Manrope, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeContext";
+import ScrollProgress from "@/components/ScrollProgress";
 
 const instrumentSerif = Instrument_Serif({
   subsets: ["latin"],
@@ -155,7 +156,10 @@ export default function RootLayout({
         />
       </head>
       <body className="antialiased min-h-screen bg-theme-bg text-theme-text font-sans">
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          <ScrollProgress />
+          {children}
+        </ThemeProvider>
       </body>
     </html>
   );

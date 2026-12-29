@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { ChevronLeft, ChevronRight, Pause, Play, ArrowUpRight } from "lucide-react";
 import { projectsData } from "@/data/projects";
 import ProjectCard from "./ProjectCard";
+import SectionReveal from "./SectionReveal";
 
 const CLONE_COUNT = 3;
 const AUTOPLAY_INTERVAL_MS = 5000;
@@ -66,7 +67,6 @@ export default function ProjectsSlider() {
     setTrackIndex((prev) => (prev < CLONE_COUNT ? CLONE_COUNT + count - 2 : prev - 1));
   }, [count, prefersReducedMotion]);
 
-  // Seamless loop reset after transition completes
   const handleTransitionEnd = (e: React.TransitionEvent<HTMLDivElement>) => {
     if (e.target !== trackRef.current || e.propertyName !== "transform") return;
 
@@ -79,7 +79,6 @@ export default function ProjectsSlider() {
     }
   };
 
-  // Autoplay every 5 seconds unless paused, hovered, focused, or reduced motion
   useEffect(() => {
     if (isPaused || isHovered || isFocused || prefersReducedMotion) return;
 
@@ -136,12 +135,12 @@ export default function ProjectsSlider() {
   const activeDotIndex = ((trackIndex - CLONE_COUNT) % count + count) % count;
 
   return (
-    <section id="work" className="py-20 md:py-28 bg-theme-bg border-b border-theme-border">
-      <div className="max-w-editorial mx-auto px-4 sm:px-8">
+    <section id="work" className="py-20 md:py-28 bg-theme-alt border-b border-theme-border">
+      <SectionReveal className="max-w-editorial mx-auto px-4 sm:px-8">
         {/* Section Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 pb-6 border-b border-theme-border">
           <div>
-            <p className="text-xs font-medium tracking-wide uppercase text-[var(--accent-color)] mb-2">
+            <p className="text-xs font-mono font-medium tracking-[0.18em] uppercase text-[var(--accent-color)] mb-2">
               Selected Work
             </p>
             <h2 className="font-editorial-serif text-[clamp(2.5rem,4.5vw,3.75rem)] font-normal tracking-tight text-theme-text leading-[1.05]">
@@ -150,11 +149,11 @@ export default function ProjectsSlider() {
           </div>
 
           {/* Carousel Controls & GitHub Link */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-2 sm:gap-2.5">
             <button
               type="button"
               onClick={goPrev}
-              className="inline-flex items-center justify-center w-10 h-10 rounded-md border border-theme-border bg-theme-surface text-theme-text hover:border-theme-borderStrong hover:bg-theme-elevated transition-colors duration-150"
+              className="inline-flex items-center justify-center w-10 h-10 rounded-md border border-theme-border bg-theme-surface text-theme-text shadow-xs hover:border-theme-borderStrong hover:bg-theme-elevated transition-all duration-150"
               aria-label="Previous project"
             >
               <ChevronLeft className="w-4 h-4" />
@@ -163,7 +162,7 @@ export default function ProjectsSlider() {
             <button
               type="button"
               onClick={goNext}
-              className="inline-flex items-center justify-center w-10 h-10 rounded-md border border-theme-border bg-theme-surface text-theme-text hover:border-theme-borderStrong hover:bg-theme-elevated transition-colors duration-150"
+              className="inline-flex items-center justify-center w-10 h-10 rounded-md border border-theme-border bg-theme-surface text-theme-text shadow-xs hover:border-theme-borderStrong hover:bg-theme-elevated transition-all duration-150"
               aria-label="Next project"
             >
               <ChevronRight className="w-4 h-4" />
@@ -173,7 +172,7 @@ export default function ProjectsSlider() {
               <button
                 type="button"
                 onClick={() => setIsPaused((prev) => !prev)}
-                className="inline-flex items-center justify-center w-10 h-10 rounded-md border border-theme-border bg-theme-surface text-theme-secondary hover:text-theme-text hover:border-theme-borderStrong hover:bg-theme-elevated transition-colors duration-150"
+                className="inline-flex items-center justify-center w-10 h-10 rounded-md border border-theme-border bg-theme-surface text-theme-secondary shadow-xs hover:text-theme-text hover:border-theme-borderStrong hover:bg-theme-elevated transition-all duration-150"
                 aria-label={isPaused ? "Play project carousel" : "Pause project carousel"}
                 aria-pressed={isPaused}
                 title={isPaused ? "Play autoplay" : "Pause autoplay"}
@@ -186,9 +185,9 @@ export default function ProjectsSlider() {
               href="https://github.com/maniraj989"
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden md:inline-flex items-center gap-1.5 pl-3 min-h-[40px] text-sm font-medium text-theme-secondary hover:text-[var(--accent-color)] transition-colors"
+              className="link-underline hidden md:inline-flex items-center gap-1.5 ml-2 min-h-[36px] text-sm font-medium text-theme-secondary hover:text-theme-text transition-colors duration-150"
             >
-              <span>GitHub</span>
+              <span>All on GitHub</span>
               <ArrowUpRight className="w-4 h-4" />
             </a>
           </div>
@@ -208,7 +207,7 @@ export default function ProjectsSlider() {
           onTouchStart={handleTouchStart}
           onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEnd}
-          className="overflow-hidden focus:outline-none [--visible-cards:1] md:[--visible-cards:2] lg:[--visible-cards:3]"
+          className="overflow-hidden py-1 -my-1 focus:outline-none [--visible-cards:1] md:[--visible-cards:2] lg:[--visible-cards:3]"
         >
           <div
             ref={trackRef}
@@ -236,7 +235,7 @@ export default function ProjectsSlider() {
           </div>
         </div>
 
-        {/* Subtle Position Indicators */}
+        {/* Position Indicators */}
         <div className="mt-8 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2" role="tablist" aria-label="Select project slide">
             {projectsData.map((project, idx) => {
@@ -255,18 +254,18 @@ export default function ProjectsSlider() {
                   className={`h-1.5 rounded-sm transition-all duration-300 ${
                     isActive
                       ? "w-8 bg-[var(--accent-color)]"
-                      : "w-3 bg-theme-border hover:bg-theme-borderStrong"
+                      : "w-3 bg-theme-borderStrong/60 hover:bg-theme-borderStrong"
                   }`}
                 />
               );
             })}
           </div>
 
-          <span className="text-xs font-mono text-theme-muted">
+          <span className="text-xs font-mono text-theme-secondary">
             {activeDotIndex + 1} / {count}
           </span>
         </div>
-      </div>
+      </SectionReveal>
     </section>
   );
 }
