@@ -25,89 +25,81 @@ export default function Hero() {
   return (
     <section
       id="hero"
-      className="relative min-h-[90vh] flex items-center pt-28 pb-16 md:py-32 border-b border-theme-border overflow-hidden"
+      className="pt-28 pb-16 md:pt-32 md:pb-24 border-b border-theme-border"
     >
-      <div className="max-w-editorial w-full mx-auto px-4 sm:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-          {/* Left Column: Bold Typography & Clear Developer Intro */}
-          <div className="lg:col-span-7 flex flex-col justify-center">
-            {/* Availability Status */}
+      <div className="max-w-editorial mx-auto px-4 sm:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-[1.22fr_1fr] gap-12 lg:gap-14 xl:gap-16 items-center">
+          {/* Left Column (~55%): Editorial Typography & Actions */}
+          <div className="flex flex-col justify-center">
             <div className="inline-flex items-center gap-2 mb-6">
-              <span className="w-2 h-2 rounded-sm bg-emerald-500" />
-              <span className="text-[11px] font-mono tracking-widest uppercase text-theme-muted">
-                Available for engineering opportunities
+              <span className="w-2 h-2 rounded-sm bg-emerald-500 shrink-0" aria-hidden="true" />
+              <span className="text-[11px] font-mono tracking-[0.18em] uppercase text-theme-secondary">
+                AVAILABLE FOR ENGINEERING OPPORTUNITIES
               </span>
             </div>
 
-            {/* Display Headline */}
-            <h1 className="font-editorial-serif text-[clamp(2.75rem,8.5vw,8.5rem)] font-normal tracking-tight text-theme-text leading-[0.92] select-none">
+            <h1 className="font-editorial-serif text-[clamp(3.75rem,9vw,8.75rem)] font-normal tracking-tight text-theme-text leading-[0.92]">
               Maniraj <br />
               <span className="italic">Sharma</span>
               <span className="text-[var(--accent-color)]">.</span>
             </h1>
 
-            {/* Role Eyebrow */}
-            <div className="mt-6 mb-4">
-              <span className="text-xs font-mono font-semibold tracking-[0.2em] sm:tracking-[0.22em] text-theme-muted uppercase break-words">
-                FULL-STACK DEVELOPER · BACKEND &amp; SOFTWARE ENGINEERING FOCUS · INDIA
-              </span>
-            </div>
+            <p className="mt-7 mb-4 text-xs font-mono font-semibold tracking-[0.2em] text-theme-secondary uppercase">
+              FULL-STACK DEVELOPER · BACKEND &amp; SOFTWARE ENGINEERING
+            </p>
 
-            {/* Concrete, Straightforward Copy */}
-            <p className="text-theme-muted text-base sm:text-lg font-normal leading-relaxed max-w-lg mb-8">
+            <p className="text-theme-secondary text-base sm:text-[17px] leading-relaxed max-w-lg mb-8">
               Building practical web applications, business systems, and backend services with clean architecture, responsive interfaces, and reliable engineering.
             </p>
 
-            {/* Action Buttons & Socials - Clean Rectangular Geometry (No Pills) */}
-            <div className="flex flex-wrap items-center gap-4 sm:gap-6">
+            <div className="flex flex-wrap items-center gap-3.5 sm:gap-4">
               <a
                 href="#work"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-md text-xs font-semibold tracking-wide bg-[var(--accent-color)] hover:bg-[var(--accent-hover)] text-white shadow-sm transition-all duration-150 active:scale-95"
+                className="inline-flex items-center gap-2 px-5 min-h-[44px] rounded-md text-xs sm:text-sm font-medium bg-[var(--accent-color)] hover:bg-[var(--accent-hover)] text-white transition-colors duration-150"
               >
                 <span>View Projects</span>
-                <ArrowDown className="w-3.5 h-3.5" />
+                <ArrowDown className="w-4 h-4" />
               </a>
 
               <a
                 href="#contact"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-md text-xs font-semibold tracking-wide bg-theme-surface hover:bg-theme-elevated text-theme-text border border-theme-border hover:border-theme-borderStrong transition-all duration-150 active:scale-95"
+                className="inline-flex items-center gap-2 px-5 min-h-[44px] rounded-md text-xs sm:text-sm font-medium bg-theme-surface hover:bg-theme-elevated text-theme-text border border-theme-border hover:border-theme-borderStrong transition-colors duration-150"
               >
                 <span>Get in Touch</span>
               </a>
 
-              {/* Social Icons */}
-              <div className="flex items-center space-x-3.5 pl-2">
+              <div className="flex items-center gap-1.5 pl-1 sm:pl-2">
                 <a
                   href="https://github.com/maniraj989"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-theme-muted hover:text-[var(--accent-color)] transition-colors p-1"
+                  className="inline-flex items-center justify-center w-10 h-10 rounded-md text-theme-secondary hover:text-[var(--accent-color)] transition-colors duration-150"
                   aria-label="GitHub Profile"
                 >
-                  <GitHubIcon className="w-4 h-4" />
+                  <GitHubIcon className="w-[18px] h-[18px]" />
                 </a>
                 <a
                   href="https://www.linkedin.com/in/maniraj-sharmma-221b69355/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-theme-muted hover:text-[var(--accent-color)] transition-colors p-1"
+                  className="inline-flex items-center justify-center w-10 h-10 rounded-md text-theme-secondary hover:text-[var(--accent-color)] transition-colors duration-150"
                   aria-label="LinkedIn Profile"
                 >
-                  <LinkedInIcon className="w-4 h-4" />
+                  <LinkedInIcon className="w-[18px] h-[18px]" />
                 </a>
                 <a
                   href="mailto:manirajsharma193@gmail.com"
-                  className="text-theme-muted hover:text-[var(--accent-color)] transition-colors p-1"
-                  aria-label="Email Maniraj"
+                  className="inline-flex items-center justify-center w-10 h-10 rounded-md text-theme-secondary hover:text-[var(--accent-color)] transition-colors duration-150"
+                  aria-label="Email Maniraj Sharma"
                 >
-                  <Mail className="w-4 h-4" />
+                  <Mail className="w-[18px] h-[18px]" />
                 </a>
               </div>
             </div>
           </div>
 
-          {/* Right Column: Code Window */}
-          <div className="lg:col-span-5 flex justify-center lg:justify-end">
+          {/* Right Column (~45%): Interactive Developer Code Editor */}
+          <div className="w-full">
             <CodeVisual />
           </div>
         </div>

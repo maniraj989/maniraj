@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { ArrowRight, BookOpen, GitCommit, Calendar, Code } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import {
   fetchGitHubCalendarData,
   fetchGitHubUserData,
@@ -10,29 +10,23 @@ import {
   MonthLabel,
 } from "@/lib/github";
 
-function GitHubIcon({ className }: { className?: string }) {
-  return (
-    <svg className={className} fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-      <path
-        fillRule="evenodd"
-        d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
-        clipRule="evenodd"
-      />
-    </svg>
-  );
-}
-
 export default function GithubActivity() {
   const [stats, setStats] = useState<GitHubStats | null>(null);
   const [weeks, setWeeks] = useState<WeekContributions[]>([]);
   const [monthLabels, setMonthLabels] = useState<MonthLabel[]>([]);
-  const [totalContributions, setTotalContributions] = useState<number>(89);
-  const [activeDays, setActiveDays] = useState<number>(30);
+  const [totalContributions, setTotalContributions] = useState<number | null>(null);
+  const [activeDays, setActiveDays] = useState<number | null>(null);
+  const [isCached, setIsCached] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [hasError, setHasError] = useState<boolean>(false);
 
   useEffect(() => {
     let isMounted = true;
 
     async function loadData() {
+      setIsLoading(true);
+      setHasError(false);
+
       try {
         const [calendarResult, userResult] = await Promise.all([
           fetchGitHubCalendarData("maniraj989"),
@@ -41,10 +35,11 @@ export default function GithubActivity() {
 
         if (!isMounted) return;
 
-        if (calendarResult) {
+        if (calendarResult && calendarResult.weeks.length > 0) {
           setWeeks(calendarResult.weeks);
           setMonthLabels(calendarResult.monthLabels);
           setTotalContributions(calendarResult.totalContributions);
+          setIsCached(calendarResult.isCached);
 
           let activeCount = 0;
           calendarResult.weeks.forEach((w) => {
@@ -53,6 +48,8 @@ export default function GithubActivity() {
             });
           });
           setActiveDays(activeCount);
+        } else {
+          setHasError(true);
         }
 
         if (userResult) {
@@ -60,6 +57,9 @@ export default function GithubActivity() {
         }
       } catch (err) {
         console.error("Error loading GitHub data:", err);
+        if (isMounted) setHasError(true);
+      } finally {
+        if (isMounted) setIsLoading(false);
       }
     }
 
@@ -73,15 +73,15 @@ export default function GithubActivity() {
   const getCellColor = (level: number) => {
     switch (level) {
       case 1:
-        return "bg-[#0e4429] hover:bg-[#006d32]";
+        return "bg-emerald-900/60 dark:bg-[#0e4429]";
       case 2:
-        return "bg-[#006d32] hover:bg-[#26a641]";
+        return "bg-emerald-700/80 dark:bg-[#006d32]";
       case 3:
-        return "bg-[#26a641] hover:bg-[#39d353]";
+        return "bg-emerald-500 dark:bg-[#26a641]";
       case 4:
-        return "bg-[#39d353] hover:bg-[#56ff77]";
+        return "bg-emerald-400 dark:bg-[#39d353]";
       default:
-        return "bg-[#161B22] hover:bg-[#21262d]";
+        return "bg-theme-elevated";
     }
   };
 
@@ -101,19 +101,15 @@ export default function GithubActivity() {
   };
 
   return (
-    <section className="py-24 md:py-32 bg-[#06080B] text-white border-b border-[#252A33]">
+    <section id="github" className="py-20 md:py-28 bg-theme-bg border-b border-theme-border">
       <div className="max-w-editorial mx-auto px-4 sm:px-8">
         {/* Section Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-16 pb-6 border-b border-[#252A33]">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 pb-6 border-b border-theme-border">
           <div>
-            <span className="text-[11px] font-mono tracking-widest text-[var(--accent-color)] uppercase font-semibold block mb-2 flex items-center gap-2">
-              <span>06 // Open Source</span>
-              <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                <span className="w-1.5 h-1.5 rounded-sm bg-emerald-400 mr-1.5" />
-                GitHub Sync
-              </span>
-            </span>
-            <h2 className="font-editorial-serif text-[clamp(2.1rem,5.5vw,4.5rem)] font-normal tracking-tight text-white leading-tight">
+            <p className="text-xs font-medium tracking-wide uppercase text-[var(--accent-color)] mb-2">
+              Open Source
+            </p>
+            <h2 className="font-editorial-serif text-[clamp(2.5rem,4.5vw,3.75rem)] font-normal tracking-tight text-theme-text leading-[1.05]">
               GitHub Activity
             </h2>
           </div>
@@ -122,133 +118,125 @@ export default function GithubActivity() {
             href={stats?.profileUrl || "https://github.com/maniraj989"}
             target="_blank"
             rel="noopener noreferrer"
-            className="group mt-4 sm:mt-0 inline-flex items-center gap-2 text-xs font-mono tracking-wider text-neutral-400 hover:text-white uppercase transition-colors"
+            className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-medium text-theme-secondary hover:text-[var(--accent-color)] transition-colors shrink-0"
           >
-            <span>View GitHub Profile</span>
-            <ArrowRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-1" />
+            <span>github.com/maniraj989</span>
+            <ArrowUpRight className="w-4 h-4" />
           </a>
         </div>
 
-        {/* 2-Column: Graph on Left, Metrics on Right */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          {/* Contribution Graph */}
-          <div className="lg:col-span-8 p-6 rounded-xl bg-[#0D1117] border border-[#252A33] overflow-x-auto no-scrollbar shadow-xl">
-            {/* Header info inside card */}
-            <div className="flex items-center justify-between mb-4 pb-3 border-b border-[#21262d]/60 min-w-[720px]">
-              <div className="flex items-center gap-2 text-xs font-mono text-neutral-300">
-                <Calendar className="w-3.5 h-3.5 text-emerald-400" />
-                <span>
-                  <strong className="text-white font-semibold">{totalContributions}</strong> contributions in the last year
-                </span>
-              </div>
-              <span className="text-[10px] font-mono text-neutral-500">
-                github.com/maniraj989
-              </span>
+        {/* Compact Metrics Strip */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+          <div className="px-4 py-3.5 rounded-lg bg-theme-surface border border-theme-border flex items-baseline justify-between">
+            <span className="text-xs text-theme-muted">Contributions (last year)</span>
+            <span className="text-lg font-mono font-semibold text-theme-text">
+              {isLoading ? "—" : totalContributions !== null ? totalContributions : "Unavailable"}
+            </span>
+          </div>
+
+          <div className="px-4 py-3.5 rounded-lg bg-theme-surface border border-theme-border flex items-baseline justify-between">
+            <span className="text-xs text-theme-muted">Public repositories</span>
+            <span className="text-lg font-mono font-semibold text-theme-text">
+              {isLoading ? "—" : stats ? stats.publicRepos : "Unavailable"}
+            </span>
+          </div>
+
+          <div className="px-4 py-3.5 rounded-lg bg-theme-surface border border-theme-border flex items-baseline justify-between">
+            <span className="text-xs text-theme-muted">Active commit days</span>
+            <span className="text-lg font-mono font-semibold text-theme-text">
+              {isLoading ? "—" : activeDays !== null ? activeDays : "Unavailable"}
+            </span>
+          </div>
+        </div>
+
+        {/* Contribution Graph Container */}
+        <div className="p-4 sm:p-6 rounded-lg bg-theme-surface border border-theme-border">
+          {isLoading ? (
+            <div className="py-12 text-center text-sm text-theme-muted" role="status">
+              Loading GitHub contribution history...
             </div>
-
-            {/* Month labels accurately positioned over columns */}
-            <div className="relative h-4 mb-2 pl-8 min-w-[720px]">
-              {monthLabels.map((m, idx) => (
-                <span
-                  key={`${m.label}-${idx}`}
-                  style={{ left: `${32 + m.colIndex * 13.5}px` }}
-                  className="absolute text-[10px] font-mono text-neutral-400 select-none"
-                >
-                  {m.label}
-                </span>
-              ))}
+          ) : hasError ? (
+            <div className="py-10 text-center space-y-2">
+              <p className="text-sm text-theme-secondary">
+                Unable to load GitHub contribution data right now.
+              </p>
+              <a
+                href="https://github.com/maniraj989"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-color)] hover:underline"
+              >
+                <span>View activity directly on GitHub</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </a>
             </div>
-
-            {/* Day grid */}
-            <div className="flex gap-[3.5px] min-w-[720px]">
-              {/* Day of week labels */}
-              <div className="flex flex-col justify-between text-[10px] text-neutral-500 font-mono pr-2 select-none h-[100px]">
-                <span>Mon</span>
-                <span>Wed</span>
-                <span>Fri</span>
-              </div>
-
-              {/* Weeks */}
-              <div className="flex gap-[3.5px]">
-                {weeks.map((week, wIdx) => (
-                  <div key={wIdx} className="flex flex-col gap-[3.5px]">
-                    {week.days.map((day, dIdx) => (
-                      <div
-                        key={`${day.date}-${dIdx}`}
-                        title={formatDateTooltip(day.date, day.count)}
-                        className={`w-[10px] h-[10px] rounded-[2px] transition-all duration-75 hover:scale-125 cursor-pointer ${getCellColor(
-                          day.level
-                        )}`}
-                      />
+          ) : (
+            <>
+              <div className="overflow-x-auto no-scrollbar pb-2">
+                <div className="min-w-[720px]">
+                  {/* Month Labels */}
+                  <div className="relative h-4 mb-2 pl-8">
+                    {monthLabels.map((m, idx) => (
+                      <span
+                        key={`${m.label}-${idx}`}
+                        style={{ left: `${32 + m.colIndex * 13.5}px` }}
+                        className="absolute text-[10px] font-mono text-theme-muted select-none"
+                      >
+                        {m.label}
+                      </span>
                     ))}
                   </div>
-                ))}
-              </div>
-            </div>
 
-            {/* Footer with legend */}
-            <div className="mt-5 flex items-center justify-between text-[11px] font-mono text-neutral-400 pt-4 border-t border-[#252A33]">
-              <span className="flex items-center gap-1.5">
-                <GitCommit className="w-3.5 h-3.5 text-[var(--accent-color)]" />
-                <span>Original 52-week timeline</span>
-              </span>
+                  {/* Day Grid */}
+                  <div className="flex gap-[3.5px]">
+                    <div className="flex flex-col justify-between text-[10px] text-theme-muted font-mono pr-2 select-none h-[96px]">
+                      <span>Mon</span>
+                      <span>Wed</span>
+                      <span>Fri</span>
+                    </div>
 
-              <div className="flex items-center gap-1.5 text-[10px]">
-                <span>Less</span>
-                <span className="w-2.5 h-2.5 rounded-[2px] bg-[#161B22]" title="0 contributions" />
-                <span className="w-2.5 h-2.5 rounded-[2px] bg-[#0e4429]" title="1-3 contributions" />
-                <span className="w-2.5 h-2.5 rounded-[2px] bg-[#006d32]" title="4-6 contributions" />
-                <span className="w-2.5 h-2.5 rounded-[2px] bg-[#26a641]" title="7-9 contributions" />
-                <span className="w-2.5 h-2.5 rounded-[2px] bg-[#39d353]" title="10+ contributions" />
-                <span>More</span>
+                    <div className="flex gap-[3.5px]">
+                      {weeks.map((week, wIdx) => (
+                        <div key={wIdx} className="flex flex-col gap-[3.5px]">
+                          {week.days.map((day, dIdx) => (
+                            <div
+                              key={`${day.date}-${dIdx}`}
+                              title={formatDateTooltip(day.date, day.count)}
+                              className={`w-[10px] h-[10px] rounded-[2px] transition-opacity duration-150 hover:opacity-80 ${getCellColor(
+                                day.level
+                              )}`}
+                            />
+                          ))}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
               </div>
-            </div>
-          </div>
 
-          {/* Metrics Stack */}
-          <div className="lg:col-span-4 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-4">
-            <div className="p-5 rounded-xl bg-[#0D1117] border border-[#252A33] flex items-center gap-4 hover:border-neutral-600 transition-colors">
-              <div className="w-11 h-11 rounded-lg bg-[#161B22] border border-[#252A33] flex items-center justify-center shrink-0">
-                <GitHubIcon className="w-5 h-5 text-emerald-400" />
-              </div>
-              <div>
-                <div className="text-2xl font-bold font-mono text-white tracking-tight">
-                  {totalContributions}
+              {/* Footer & Legend */}
+              <div className="mt-4 pt-3 border-t border-theme-border flex flex-wrap items-center justify-between gap-3 text-xs text-theme-muted">
+                <div className="flex items-center gap-2">
+                  <span>52-week contribution graph</span>
+                  {isCached && (
+                    <span className="px-2 py-0.5 rounded bg-theme-elevated border border-theme-border text-[11px] font-mono text-theme-secondary">
+                      Cached data
+                    </span>
+                  )}
                 </div>
-                <div className="text-xs font-mono text-neutral-400">
-                  Annual Contributions
-                </div>
-              </div>
-            </div>
 
-            <div className="p-5 rounded-xl bg-[#0D1117] border border-[#252A33] flex items-center gap-4 hover:border-neutral-600 transition-colors">
-              <div className="w-11 h-11 rounded-lg bg-[#161B22] border border-[#252A33] flex items-center justify-center shrink-0">
-                <BookOpen className="w-5 h-5 text-white" />
-              </div>
-              <div>
-                <div className="text-2xl font-bold font-mono text-white tracking-tight">
-                  {stats?.publicRepos ?? 7}
-                </div>
-                <div className="text-xs font-mono text-neutral-400">
-                  Public Repositories
+                <div className="flex items-center gap-1.5 text-[11px]">
+                  <span>Less</span>
+                  <span className="w-2.5 h-2.5 rounded-[2px] bg-theme-elevated" aria-hidden="true" />
+                  <span className="w-2.5 h-2.5 rounded-[2px] bg-emerald-900/60 dark:bg-[#0e4429]" aria-hidden="true" />
+                  <span className="w-2.5 h-2.5 rounded-[2px] bg-emerald-700/80 dark:bg-[#006d32]" aria-hidden="true" />
+                  <span className="w-2.5 h-2.5 rounded-[2px] bg-emerald-500 dark:bg-[#26a641]" aria-hidden="true" />
+                  <span className="w-2.5 h-2.5 rounded-[2px] bg-emerald-400 dark:bg-[#39d353]" aria-hidden="true" />
+                  <span>More</span>
                 </div>
               </div>
-            </div>
-
-            <div className="p-5 rounded-xl bg-[#0D1117] border border-[#252A33] flex items-center gap-4 hover:border-neutral-600 transition-colors">
-              <div className="w-11 h-11 rounded-lg bg-[#161B22] border border-[#252A33] flex items-center justify-center shrink-0">
-                <Code className="w-5 h-5 text-cyan-400" />
-              </div>
-              <div>
-                <div className="text-2xl font-bold font-mono text-white tracking-tight">
-                  {activeDays}
-                </div>
-                <div className="text-xs font-mono text-neutral-400">
-                  Active Commit Days
-                </div>
-              </div>
-            </div>
-          </div>
+            </>
+          )}
         </div>
       </div>
     </section>

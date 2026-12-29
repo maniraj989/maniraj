@@ -6,16 +6,16 @@ import { educationData } from "@/data/education";
 import { projectsData } from "@/data/projects";
 
 export const metadata: Metadata = {
-  title: "Resume — Maniraj Sharma | Full-Stack Developer & Software Engineer",
+  title: "Resume | Maniraj Sharma | Full-Stack Developer & Software Engineer",
   description:
     "Curriculum Vitae and technical resume of Maniraj Sharma. Computer Science Engineering student and full-stack developer.",
   alternates: {
     canonical: "https://www.manirajsharma.com.np/resume",
   },
   openGraph: {
-    title: "Resume — Maniraj Sharma | Full-Stack Developer",
+    title: "Resume | Maniraj Sharma | Full-Stack Developer",
     description:
-      "Resume of Maniraj Sharma — Computer Science Engineering student and full-stack developer.",
+      "Resume of Maniraj Sharma, Computer Science Engineering student and full-stack developer.",
     url: "https://www.manirajsharma.com.np/resume",
   },
 };
@@ -113,14 +113,14 @@ export default function ResumePage() {
                 <div key={edu.id} className={idx > 0 ? "pt-5" : ""}>
                   <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 mb-1">
                     <h3 className="font-sans font-bold text-base text-theme-text">
-                      {edu.degree} — {edu.field}
+                      {edu.degree}, {edu.field}
                     </h3>
                     <span className="text-xs font-mono text-theme-muted">
                       {edu.period}
                     </span>
                   </div>
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between text-xs text-theme-muted mb-2">
-                    <span>{edu.institution} — {edu.location}</span>
+                    <span>{edu.institution}, {edu.location}</span>
                     <span className="font-mono text-[var(--accent-color)] font-medium mt-1 sm:mt-0">
                       {edu.grade}
                     </span>

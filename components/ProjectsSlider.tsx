@@ -1,175 +1,270 @@
 "use client";
 
-import { useRef, useState, useEffect, useCallback } from "react";
-import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
+import { useState, useEffect, useRef, useCallback } from "react";
+import { ChevronLeft, ChevronRight, Pause, Play, ArrowUpRight } from "lucide-react";
 import { projectsData } from "@/data/projects";
 import ProjectCard from "./ProjectCard";
 
+const CLONE_COUNT = 3;
+const AUTOPLAY_INTERVAL_MS = 5000;
+
 export default function ProjectsSlider() {
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const [scrollProgress, setScrollProgress] = useState(0);
-  const [canScrollLeft, setCanScrollLeft] = useState(false);
-  const [canScrollRight, setCanScrollRight] = useState(true);
-  const [isDragging, setIsDragging] = useState(false);
-  const [startX, setStartX] = useState(0);
-  const [scrollLeftState, setScrollLeftState] = useState(0);
+  const count = projectsData.length;
+  const extendedProjects = [
+    ...projectsData.slice(-CLONE_COUNT),
+    ...projectsData,
+    ...projectsData.slice(0, CLONE_COUNT),
+  ];
 
-  const updateScrollState = useCallback(() => {
-    if (!scrollContainerRef.current) return;
-    const { scrollLeft, scrollWidth, clientWidth } = scrollContainerRef.current;
-    const maxScroll = scrollWidth - clientWidth;
+  const [trackIndex, setTrackIndex] = useState(CLONE_COUNT);
+  const [isTransitioning, setIsTransitioning] = useState(true);
+  const [isPaused, setIsPaused] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
 
-    if (maxScroll <= 5) {
-      setScrollProgress(100);
-      setCanScrollLeft(false);
-      setCanScrollRight(false);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const touchStartX = useRef<number | null>(null);
+  const touchEndX = useRef<number | null>(null);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setPrefersReducedMotion(mediaQuery.matches);
+
+    const handleChange = (e: MediaQueryListEvent) => {
+      setPrefersReducedMotion(e.matches);
+    };
+    mediaQuery.addEventListener("change", handleChange);
+    return () => mediaQuery.removeEventListener("change", handleChange);
+  }, []);
+
+  const goNext = useCallback(() => {
+    if (prefersReducedMotion) {
+      setIsTransitioning(false);
+      setTrackIndex((prev) => {
+        const next = prev + 1;
+        return next >= CLONE_COUNT + count ? CLONE_COUNT : next;
+      });
       return;
     }
 
-    const progress = Math.min(100, Math.max(0, (scrollLeft / maxScroll) * 100));
-    setScrollProgress(progress);
-    setCanScrollLeft(scrollLeft > 10);
-    setCanScrollRight(scrollLeft < maxScroll - 10);
-  }, []);
+    setIsTransitioning(true);
+    setTrackIndex((prev) => (prev >= CLONE_COUNT + count ? CLONE_COUNT + 1 : prev + 1));
+  }, [count, prefersReducedMotion]);
 
-  useEffect(() => {
-    const el = scrollContainerRef.current;
-    if (!el) return;
+  const goPrev = useCallback(() => {
+    if (prefersReducedMotion) {
+      setIsTransitioning(false);
+      setTrackIndex((prev) => {
+        const next = prev - 1;
+        return next < CLONE_COUNT ? CLONE_COUNT + count - 1 : next;
+      });
+      return;
+    }
 
-    updateScrollState();
-    el.addEventListener("scroll", updateScrollState, { passive: true });
-    window.addEventListener("resize", updateScrollState);
+    setIsTransitioning(true);
+    setTrackIndex((prev) => (prev < CLONE_COUNT ? CLONE_COUNT + count - 2 : prev - 1));
+  }, [count, prefersReducedMotion]);
 
-    return () => {
-      el.removeEventListener("scroll", updateScrollState);
-      window.removeEventListener("resize", updateScrollState);
-    };
-  }, [updateScrollState]);
+  // Seamless loop reset after transition completes
+  const handleTransitionEnd = (e: React.TransitionEvent<HTMLDivElement>) => {
+    if (e.target !== trackRef.current || e.propertyName !== "transform") return;
 
-  const scroll = (direction: "left" | "right") => {
-    if (!scrollContainerRef.current) return;
-    const containerWidth = scrollContainerRef.current.clientWidth;
-    const step = Math.min(390, Math.max(260, containerWidth * 0.85));
-    const scrollAmount = direction === "left" ? -step : step;
-    scrollContainerRef.current.scrollBy({ left: scrollAmount, behavior: "smooth" });
+    if (trackIndex >= CLONE_COUNT + count) {
+      setIsTransitioning(false);
+      setTrackIndex(trackIndex - count);
+    } else if (trackIndex < CLONE_COUNT) {
+      setIsTransitioning(false);
+      setTrackIndex(trackIndex + count);
+    }
   };
+
+  // Autoplay every 5 seconds unless paused, hovered, focused, or reduced motion
+  useEffect(() => {
+    if (isPaused || isHovered || isFocused || prefersReducedMotion) return;
+
+    const timer = setInterval(() => {
+      goNext();
+    }, AUTOPLAY_INTERVAL_MS);
+
+    return () => clearInterval(timer);
+  }, [isPaused, isHovered, isFocused, prefersReducedMotion, goNext]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowLeft") {
       e.preventDefault();
-      scroll("left");
+      goPrev();
     } else if (e.key === "ArrowRight") {
       e.preventDefault();
-      scroll("right");
+      goNext();
     }
   };
 
-  const handleMouseDown = (e: React.MouseEvent) => {
-    if (!scrollContainerRef.current) return;
-    setIsDragging(true);
-    setStartX(e.pageX - scrollContainerRef.current.offsetLeft);
-    setScrollLeftState(scrollContainerRef.current.scrollLeft);
+  const handleFocus = () => {
+    setIsFocused(true);
   };
 
-  const handleMouseMove = (e: React.MouseEvent) => {
-    if (!isDragging || !scrollContainerRef.current) return;
-    e.preventDefault();
-    const x = e.pageX - scrollContainerRef.current.offsetLeft;
-    const walk = (x - startX) * 1.5;
-    scrollContainerRef.current.scrollLeft = scrollLeftState - walk;
+  const handleBlur = (e: React.FocusEvent<HTMLDivElement>) => {
+    if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+      setIsFocused(false);
+    }
   };
 
-  const handleMouseUpOrLeave = () => {
-    setIsDragging(false);
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.targetTouches[0].clientX;
+    touchEndX.current = null;
   };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    touchEndX.current = e.targetTouches[0].clientX;
+  };
+
+  const handleTouchEnd = () => {
+    if (touchStartX.current === null || touchEndX.current === null) return;
+    const delta = touchStartX.current - touchEndX.current;
+    if (Math.abs(delta) > 45) {
+      if (delta > 0) {
+        goNext();
+      } else {
+        goPrev();
+      }
+    }
+    touchStartX.current = null;
+    touchEndX.current = null;
+  };
+
+  const activeDotIndex = ((trackIndex - CLONE_COUNT) % count + count) % count;
 
   return (
-    <section id="work" className="py-24 md:py-32 bg-theme-bg border-b border-theme-border">
+    <section id="work" className="py-20 md:py-28 bg-theme-bg border-b border-theme-border">
       <div className="max-w-editorial mx-auto px-4 sm:px-8">
-        {/* Section Header with Slider Navigation Controls */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-12 pb-6 border-b border-theme-border">
+        {/* Section Header */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 pb-6 border-b border-theme-border">
           <div>
-            <span className="text-[11px] font-mono tracking-widest text-[var(--accent-color)] uppercase font-semibold block mb-2">
-              03 // Selected Work
-            </span>
-            <h2 className="font-editorial-serif text-[clamp(2.1rem,5.5vw,4.5rem)] font-normal tracking-tight text-theme-text leading-tight">
+            <p className="text-xs font-medium tracking-wide uppercase text-[var(--accent-color)] mb-2">
+              Selected Work
+            </p>
+            <h2 className="font-editorial-serif text-[clamp(2.5rem,4.5vw,3.75rem)] font-normal tracking-tight text-theme-text leading-[1.05]">
               Featured Projects
             </h2>
           </div>
 
-          {/* Slider Controls: Clean Rectangular Buttons (No Pills) */}
-          <div className="mt-6 sm:mt-0 flex items-center space-x-2.5">
+          {/* Carousel Controls & GitHub Link */}
+          <div className="flex items-center gap-2 sm:gap-3">
             <button
               type="button"
-              onClick={() => scroll("left")}
-              disabled={!canScrollLeft}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md text-xs font-mono font-medium border border-theme-border bg-theme-surface text-theme-text hover:border-theme-borderStrong transition-all duration-150 disabled:opacity-30 disabled:cursor-not-allowed focus:outline-none"
-              aria-label="Previous Project"
+              onClick={goPrev}
+              className="inline-flex items-center justify-center w-10 h-10 rounded-md border border-theme-border bg-theme-surface text-theme-text hover:border-theme-borderStrong hover:bg-theme-elevated transition-colors duration-150"
+              aria-label="Previous project"
             >
-              <ChevronLeft className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Prev</span>
+              <ChevronLeft className="w-4 h-4" />
             </button>
 
             <button
               type="button"
-              onClick={() => scroll("right")}
-              disabled={!canScrollRight}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md text-xs font-mono font-medium border border-theme-border bg-theme-surface text-theme-text hover:border-theme-borderStrong transition-all duration-150 disabled:opacity-30 disabled:cursor-not-allowed focus:outline-none"
-              aria-label="Next Project"
+              onClick={goNext}
+              className="inline-flex items-center justify-center w-10 h-10 rounded-md border border-theme-border bg-theme-surface text-theme-text hover:border-theme-borderStrong hover:bg-theme-elevated transition-colors duration-150"
+              aria-label="Next project"
             >
-              <span className="hidden sm:inline">Next</span>
-              <ChevronRight className="w-3.5 h-3.5" />
+              <ChevronRight className="w-4 h-4" />
             </button>
+
+            {!prefersReducedMotion && (
+              <button
+                type="button"
+                onClick={() => setIsPaused((prev) => !prev)}
+                className="inline-flex items-center justify-center w-10 h-10 rounded-md border border-theme-border bg-theme-surface text-theme-secondary hover:text-theme-text hover:border-theme-borderStrong hover:bg-theme-elevated transition-colors duration-150"
+                aria-label={isPaused ? "Play project carousel" : "Pause project carousel"}
+                aria-pressed={isPaused}
+                title={isPaused ? "Play autoplay" : "Pause autoplay"}
+              >
+                {isPaused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
+              </button>
+            )}
 
             <a
               href="https://github.com/maniraj989"
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden lg:inline-flex items-center gap-1.5 pl-3 text-xs font-mono text-theme-muted hover:text-[var(--accent-color)] uppercase tracking-wider transition-colors"
+              className="hidden md:inline-flex items-center gap-1.5 pl-3 min-h-[40px] text-sm font-medium text-theme-secondary hover:text-[var(--accent-color)] transition-colors"
             >
               <span>GitHub</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowUpRight className="w-4 h-4" />
             </a>
           </div>
         </div>
 
-        {/* Horizontal Carousel Track */}
+        {/* Carousel Viewport */}
         <div
-          className="relative focus:outline-none"
-          onKeyDown={handleKeyDown}
-          tabIndex={0}
           role="region"
-          aria-label="Projects slider"
+          aria-roledescription="carousel"
+          aria-label="Featured Projects"
+          tabIndex={0}
+          onKeyDown={handleKeyDown}
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
+          onFocus={handleFocus}
+          onBlur={handleBlur}
+          onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
+          onTouchEnd={handleTouchEnd}
+          className="overflow-hidden focus:outline-none [--visible-cards:1] md:[--visible-cards:2] lg:[--visible-cards:3]"
         >
           <div
-            ref={scrollContainerRef}
-            onMouseDown={handleMouseDown}
-            onMouseMove={handleMouseMove}
-            onMouseUp={handleMouseUpOrLeave}
-            onMouseLeave={handleMouseUpOrLeave}
-            className={`flex gap-6 overflow-x-auto no-scrollbar py-3 px-1 scroll-smooth ${
-              isDragging ? "cursor-grabbing" : "cursor-grab"
+            ref={trackRef}
+            onTransitionEnd={handleTransitionEnd}
+            style={{
+              transform: `translateX(calc(-${trackIndex} * (100% + 24px) / var(--visible-cards)))`,
+            }}
+            className={`flex w-full gap-6 ${
+              isTransitioning && !prefersReducedMotion
+                ? "transition-transform duration-500 ease-out"
+                : "transition-none"
             }`}
           >
-            {projectsData.map((project, index) => (
-              <ProjectCard key={project.id} project={project} index={index} />
+            {extendedProjects.map((project, idx) => (
+              <div
+                key={`${project.id}-${idx}`}
+                className="shrink-0"
+                style={{
+                  flex: "0 0 calc((100% - (var(--visible-cards) - 1) * 24px) / var(--visible-cards))",
+                }}
+              >
+                <ProjectCard project={project} />
+              </div>
             ))}
           </div>
+        </div>
 
-          {/* Bottom Position / Progress Indicator */}
-          <div className="mt-10 flex flex-col items-center">
-            <div className="w-full max-w-xl h-1 bg-theme-border rounded-sm overflow-hidden">
-              <div
-                className="h-full bg-[var(--accent-color)] rounded-sm transition-all duration-150 ease-out"
-                style={{ width: `${Math.max(25, scrollProgress)}%` }}
-              />
-            </div>
-
-            <div className="flex items-center justify-between w-full max-w-xl text-[11px] font-mono text-theme-muted mt-2">
-              <span>01 // {projectsData[0]?.title}</span>
-              <span>0{projectsData.length} // {projectsData[projectsData.length - 1]?.title}</span>
-            </div>
+        {/* Subtle Position Indicators */}
+        <div className="mt-8 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2" role="tablist" aria-label="Select project slide">
+            {projectsData.map((project, idx) => {
+              const isActive = activeDotIndex === idx;
+              return (
+                <button
+                  key={project.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  aria-label={`Show ${project.title}`}
+                  onClick={() => {
+                    setIsTransitioning(!prefersReducedMotion);
+                    setTrackIndex(CLONE_COUNT + idx);
+                  }}
+                  className={`h-1.5 rounded-sm transition-all duration-300 ${
+                    isActive
+                      ? "w-8 bg-[var(--accent-color)]"
+                      : "w-3 bg-theme-border hover:bg-theme-borderStrong"
+                  }`}
+                />
+              );
+            })}
           </div>
+
+          <span className="text-xs font-mono text-theme-muted">
+            {activeDotIndex + 1} / {count}
+          </span>
         </div>
       </div>
     </section>

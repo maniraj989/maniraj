@@ -1,7 +1,5 @@
-"use client";
-
 import Image from "next/image";
-import { ExternalLink } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { Project } from "@/data/projects";
 
 function GitHubIcon({ className }: { className?: string }) {
@@ -18,95 +16,72 @@ function GitHubIcon({ className }: { className?: string }) {
 
 export default function ProjectCard({
   project,
-  index = 0,
 }: {
   project: Project;
   index?: number;
 }) {
-  const projectNumber = `0${index + 1}`;
-
   return (
-    <article
-      className="group flex flex-col bg-theme-surface border border-theme-border hover:border-theme-borderStrong rounded-xl overflow-hidden transition-all duration-200 shadow-sm w-[85vw] max-w-[340px] sm:w-[360px] md:w-[380px] shrink-0 select-none"
-    >
-      {/* Visual Area with Browser Window Top */}
-      <div className="relative aspect-[16/10] w-full overflow-hidden bg-theme-elevated border-b border-theme-border">
-        {/* Browser dots */}
-        <div className="flex items-center space-x-1.5 px-3 py-2 bg-theme-elevated border-b border-theme-border">
-          <span className="w-2 h-2 rounded-full bg-[#FF5F56]/80 inline-block" />
-          <span className="w-2 h-2 rounded-full bg-[#FFBD2E]/80 inline-block" />
-          <span className="w-2 h-2 rounded-full bg-[#27C93F]/80 inline-block" />
-          <span className="ml-2 font-mono text-[9px] text-theme-muted truncate">
-            {project.title.toLowerCase().replace(/\s+/g, "-")}.app
-          </span>
-        </div>
-
-        <div className="relative w-full h-[calc(100%-25px)]">
-          <Image
-            src={project.image}
-            alt={project.title}
-            fill
-            sizes="(max-width: 768px) 340px, 380px"
-            className="object-cover object-top transition-transform duration-300 ease-out group-hover:scale-[1.02]"
-          />
-        </div>
-      </div>
-
-      {/* Content Area */}
-      <div className="p-5 sm:p-6 flex flex-col flex-1 justify-between">
-        <div>
-          <div className="flex items-baseline justify-between mb-2">
-            <span className="font-editorial-serif text-3xl font-normal text-theme-muted/40 group-hover:text-[var(--accent-color)] transition-colors select-none">
-              {projectNumber}
-            </span>
-            <span className="text-[10px] font-mono tracking-wider text-theme-muted uppercase">
-              Project
-            </span>
+    <article className="flex flex-col justify-between h-full rounded-lg border border-theme-border bg-theme-surface overflow-hidden">
+      <div>
+        <a
+          href={project.liveUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="block border-b border-theme-border bg-theme-elevated overflow-hidden"
+        >
+          <div className="relative aspect-[16/10] w-full">
+            <Image
+              src={project.image}
+              alt={`${project.title} application screenshot`}
+              fill
+              sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 400px"
+              className="object-cover object-top"
+            />
           </div>
+        </a>
 
-          <h3 className="font-sans font-bold text-lg text-theme-text tracking-tight group-hover:text-[var(--accent-color)] transition-colors duration-150">
+        <div className="p-5 sm:p-6">
+          <h3 className="font-sans font-semibold text-xl sm:text-[22px] text-theme-text tracking-tight">
             {project.title}
           </h3>
 
-          <p className="mt-2 text-xs sm:text-sm text-theme-muted leading-relaxed line-clamp-2">
+          <p className="mt-2.5 text-sm sm:text-[15px] text-theme-secondary leading-relaxed">
             {project.description}
           </p>
 
-          {/* Tech Badges (Crisp rounded-md, not pills) */}
           <div className="flex flex-wrap gap-1.5 mt-4">
             {project.technologies.map((tech) => (
               <span
                 key={tech}
-                className="px-2.5 py-0.5 text-[11px] font-mono text-theme-text bg-theme-elevated rounded-md border border-theme-border"
+                className="px-2 py-0.5 text-xs font-mono text-theme-secondary bg-theme-elevated rounded border border-theme-border"
               >
                 {tech}
               </span>
             ))}
           </div>
         </div>
+      </div>
 
-        {/* Action Links */}
-        <div className="flex items-center space-x-5 mt-6 pt-4 border-t border-theme-border">
-          <a
-            href={project.liveUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-theme-text hover:text-[var(--accent-color)] transition-colors uppercase tracking-wider"
-          >
-            <ExternalLink className="w-3.5 h-3.5" />
-            <span>Live Demo</span>
-          </a>
+      <div className="px-5 sm:px-6 pb-5 pt-3 border-t border-theme-border/60 flex items-center gap-6">
+        <a
+          href={project.liveUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 min-h-[40px] text-sm font-medium text-theme-text hover:text-[var(--accent-color)] transition-colors"
+        >
+          <span>Live Demo</span>
+          <ArrowUpRight className="w-4 h-4" />
+        </a>
 
-          <a
-            href={project.githubUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-theme-muted hover:text-theme-text transition-colors uppercase tracking-wider"
-          >
-            <GitHubIcon className="w-3.5 h-3.5" />
-            <span>GitHub</span>
-          </a>
-        </div>
+        <a
+          href={project.githubUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 min-h-[40px] text-sm font-medium text-theme-secondary hover:text-theme-text transition-colors"
+        >
+          <GitHubIcon className="w-4 h-4" />
+          <span>GitHub</span>
+        </a>
       </div>
     </article>
   );

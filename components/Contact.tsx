@@ -24,7 +24,6 @@ function LinkedInIcon({ className }: { className?: string }) {
 }
 
 export default function Contact() {
-  const [showForm, setShowForm] = useState(false);
   const [formData, setFormData] = useState({ name: "", email: "", message: "" });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSent, setIsSent] = useState(false);
@@ -66,172 +65,155 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" className="py-28 md:py-36 bg-theme-bg border-b border-theme-border">
+    <section id="contact" className="py-20 md:py-28 bg-theme-bg border-b border-theme-border">
       <div className="max-w-editorial mx-auto px-4 sm:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-          {/* Left Column */}
-          <div className="lg:col-span-8">
-            <span className="text-[11px] font-mono tracking-widest text-[var(--accent-color)] uppercase font-semibold block mb-4">
-              08 // Contact
-            </span>
-
-            <h2 className="font-editorial-serif text-[clamp(2.1rem,5vw,5rem)] font-normal tracking-tight text-theme-text leading-[1.02] mb-8">
-              Have a software engineering opportunity, web application project, or product idea?
+          {/* Left Column: Heading & Contact Form */}
+          <div className="lg:col-span-7">
+            <p className="text-xs font-medium tracking-wide uppercase text-[var(--accent-color)] mb-2">
+              Contact
+            </p>
+            <h2 className="font-editorial-serif text-[clamp(2.5rem,4.5vw,3.75rem)] font-normal tracking-tight text-theme-text leading-[1.05]">
+              Let&apos;s work together.
             </h2>
-
-            <p className="text-theme-muted text-base sm:text-lg font-normal leading-relaxed max-w-xl mb-10">
-              I&apos;m open to internships, engineering opportunities, freelance projects, and interesting software projects.
+            <p className="mt-4 text-base sm:text-[17px] text-theme-secondary leading-relaxed max-w-xl mb-8">
+              I&apos;m open to software engineering internships, development opportunities, and freelance projects.
             </p>
 
-            {/* Conversation Trigger Button (No pill shape) */}
-            {!showForm ? (
-              <button
-                type="button"
-                onClick={() => setShowForm(true)}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-md text-xs font-semibold tracking-wide bg-[var(--accent-color)] hover:bg-[var(--accent-hover)] text-white shadow-sm transition-all duration-150 active:scale-95"
+            {isSent ? (
+              <div
+                role="status"
+                aria-live="polite"
+                className="p-6 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-start gap-3 max-w-xl"
               >
-                <span>Send a Message</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            ) : null}
-
-            {/* Interactive Contact Form */}
-            {showForm && (
-              <div className="p-5 sm:p-8 rounded-xl bg-theme-surface border border-theme-border max-w-xl shadow-lg">
-                {isSent ? (
-                  <div className="p-6 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 flex items-center space-x-3">
-                    <CheckCircle2 className="w-5 h-5 shrink-0" />
-                    <div>
-                      <div className="font-bold text-sm text-theme-text">Message sent</div>
-                      <div className="text-xs text-theme-muted mt-0.5">
-                        Thank you for reaching out. I will reply to your email shortly.
-                      </div>
-                    </div>
-                  </div>
-                ) : (
-                  <form onSubmit={handleSubmit} className="space-y-4">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div>
-                        <label htmlFor="user-name" className="block text-xs font-mono text-theme-muted mb-1.5">
-                          Name
-                        </label>
-                        <input
-                          id="user-name"
-                          type="text"
-                          required
-                          value={formData.name}
-                          onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                          placeholder="Your Name"
-                          className="w-full px-4 py-2.5 rounded-md border border-theme-border bg-theme-elevated text-sm text-theme-text placeholder:text-theme-muted/50 focus:outline-none focus:border-[var(--accent-color)]"
-                        />
-                      </div>
-
-                      <div>
-                        <label htmlFor="user-email" className="block text-xs font-mono text-theme-muted mb-1.5">
-                          Email
-                        </label>
-                        <input
-                          id="user-email"
-                          type="email"
-                          required
-                          value={formData.email}
-                          onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                          placeholder="your.email@example.com"
-                          className="w-full px-4 py-2.5 rounded-md border border-theme-border bg-theme-elevated text-sm text-theme-text placeholder:text-theme-muted/50 focus:outline-none focus:border-[var(--accent-color)]"
-                        />
-                      </div>
-                    </div>
-
-                    <div>
-                      <label htmlFor="user-message" className="block text-xs font-mono text-theme-muted mb-1.5">
-                        Message
-                      </label>
-                      <textarea
-                        id="user-message"
-                        required
-                        rows={4}
-                        value={formData.message}
-                        onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                        placeholder="Project details or question..."
-                        className="w-full px-4 py-2.5 rounded-md border border-theme-border bg-theme-elevated text-sm text-theme-text placeholder:text-theme-muted/50 focus:outline-none focus:border-[var(--accent-color)] resize-none"
-                      />
-                    </div>
-
-                    {errorMessage && (
-                      <div className="p-3 rounded-md bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs font-mono">
-                        {errorMessage}
-                      </div>
-                    )}
-
-                    <div className="flex items-center justify-between pt-2">
-                      <button
-                        type="submit"
-                        disabled={isSubmitting}
-                        className="inline-flex items-center gap-2 px-6 py-2.5 rounded-md text-xs font-semibold bg-[var(--accent-color)] hover:bg-[var(--accent-hover)] text-white transition-colors disabled:opacity-50"
-                      >
-                        <span>{isSubmitting ? "Sending..." : "Send Message"}</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => setShowForm(false)}
-                        className="text-xs font-mono text-theme-muted hover:text-theme-text"
-                      >
-                        Cancel
-                      </button>
-                    </div>
-                  </form>
-                )}
+                <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-semibold text-sm text-theme-text">Message sent</p>
+                  <p className="text-sm text-theme-secondary mt-1">
+                    Thank you for reaching out. I will reply to your email shortly.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setIsSent(false)}
+                    className="mt-3 text-xs font-medium text-[var(--accent-color)] hover:underline"
+                  >
+                    Send another message
+                  </button>
+                </div>
               </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="space-y-4 max-w-xl">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label htmlFor="contact-name" className="block text-xs font-medium text-theme-secondary mb-1.5">
+                      Name
+                    </label>
+                    <input
+                      id="contact-name"
+                      name="name"
+                      type="text"
+                      required
+                      value={formData.name}
+                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                      placeholder="Your name"
+                      className="w-full px-3.5 min-h-[44px] rounded-md border border-theme-border bg-theme-surface text-sm text-theme-text placeholder:text-theme-muted focus:outline-none focus:border-[var(--accent-color)] transition-colors"
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="contact-email" className="block text-xs font-medium text-theme-secondary mb-1.5">
+                      Email
+                    </label>
+                    <input
+                      id="contact-email"
+                      name="email"
+                      type="email"
+                      required
+                      value={formData.email}
+                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                      placeholder="you@example.com"
+                      className="w-full px-3.5 min-h-[44px] rounded-md border border-theme-border bg-theme-surface text-sm text-theme-text placeholder:text-theme-muted focus:outline-none focus:border-[var(--accent-color)] transition-colors"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label htmlFor="contact-message" className="block text-xs font-medium text-theme-secondary mb-1.5">
+                    Message
+                  </label>
+                  <textarea
+                    id="contact-message"
+                    name="message"
+                    required
+                    rows={4}
+                    value={formData.message}
+                    onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                    placeholder="Tell me about the role, project, or question..."
+                    className="w-full px-3.5 py-2.5 rounded-md border border-theme-border bg-theme-surface text-sm text-theme-text placeholder:text-theme-muted focus:outline-none focus:border-[var(--accent-color)] resize-y transition-colors"
+                  />
+                </div>
+
+                {errorMessage && (
+                  <div
+                    role="alert"
+                    aria-live="polite"
+                    className="p-3 rounded-md bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs"
+                  >
+                    {errorMessage}
+                  </div>
+                )}
+
+                <div className="pt-1">
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="inline-flex items-center gap-2 px-5 min-h-[44px] rounded-md text-sm font-medium bg-[var(--accent-color)] hover:bg-[var(--accent-hover)] text-white transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    <span>{isSubmitting ? "Sending..." : "Send message"}</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </form>
             )}
           </div>
 
           {/* Right Column: Direct Channels */}
-          <div className="lg:col-span-4 lg:pt-16 flex flex-col space-y-8">
-            <div>
-              <span className="text-xs font-mono tracking-widest uppercase text-theme-muted block mb-3">
+          <div className="lg:col-span-5 lg:pt-14 space-y-8">
+            <div className="pb-6 border-b border-theme-border">
+              <h3 className="text-xs font-medium tracking-wide uppercase text-theme-muted mb-2">
                 Email
-              </span>
+              </h3>
               <a
                 href="mailto:manirajsharma193@gmail.com"
-                className="text-base sm:text-lg font-mono font-medium text-theme-text hover:text-[var(--accent-color)] transition-colors break-all"
+                className="inline-flex items-center gap-2 text-base font-medium text-theme-text hover:text-[var(--accent-color)] transition-colors break-all"
               >
-                manirajsharma193@gmail.com
+                <Mail className="w-4 h-4 text-[var(--accent-color)] shrink-0" />
+                <span>manirajsharma193@gmail.com</span>
               </a>
             </div>
 
             <div>
-              <span className="text-xs font-mono tracking-widest uppercase text-theme-muted block mb-3">
+              <h3 className="text-xs font-medium tracking-wide uppercase text-theme-muted mb-3">
                 Profiles
-              </span>
-              <div className="flex flex-col space-y-3 font-mono text-sm">
+              </h3>
+              <div className="flex flex-col space-y-1">
                 <a
                   href="https://github.com/maniraj989"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-3 text-theme-muted hover:text-[var(--accent-color)] transition-colors"
+                  className="inline-flex items-center gap-3 min-h-[44px] text-sm text-theme-secondary hover:text-[var(--accent-color)] transition-colors"
                 >
-                  <GitHubIcon className="w-4 h-4" />
+                  <GitHubIcon className="w-4 h-4 shrink-0" />
                   <span>github.com/maniraj989</span>
                 </a>
                 <a
                   href="https://www.linkedin.com/in/maniraj-sharmma-221b69355/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-3 text-theme-muted hover:text-[var(--accent-color)] transition-colors"
+                  className="inline-flex items-center gap-3 min-h-[44px] text-sm text-theme-secondary hover:text-[var(--accent-color)] transition-colors"
                 >
-                  <LinkedInIcon className="w-4 h-4" />
+                  <LinkedInIcon className="w-4 h-4 shrink-0" />
                   <span>linkedin.com/in/maniraj-sharmma</span>
-                </a>
-                <a
-                  href="https://www.manirajsharma.com.np/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-3 text-theme-muted hover:text-[var(--accent-color)] transition-colors"
-                >
-                  <Mail className="w-4 h-4" />
-                  <span>manirajsharma.com.np</span>
                 </a>
               </div>
             </div>

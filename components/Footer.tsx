@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 function GitHubIcon({ className }: { className?: string }) {
   return (
     <svg className={className} fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -20,37 +22,31 @@ function LinkedInIcon({ className }: { className?: string }) {
 
 export default function Footer() {
   return (
-    <footer className="py-16 bg-theme-bg text-theme-text border-t border-theme-border">
+    <footer className="py-12 bg-theme-bg text-theme-text">
       <div className="max-w-editorial mx-auto px-4 sm:px-8">
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 lg:gap-8 pb-12 border-b border-theme-border">
-          {/* Left */}
-          <div>
-            <div className="font-sans font-bold text-lg tracking-tight uppercase">
-              Maniraj Sharma
-            </div>
-            <p className="text-xs font-mono text-theme-muted mt-1">
-              Full-Stack Developer · Backend &amp; Software Engineering Focus · India
-            </p>
-          </div>
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-8 border-b border-theme-border">
+          <Link
+            href="/#hero"
+            className="font-sans font-semibold text-[15px] tracking-tight text-theme-text hover:text-[var(--accent-color)] transition-colors"
+          >
+            Maniraj Sharma
+          </Link>
 
-          {/* Center Links */}
-          <div className="flex flex-wrap items-center gap-6 text-xs font-mono text-theme-muted">
-            <a href="/#hero" className="hover:text-theme-text transition-colors">Home</a>
-            <a href="/#about" className="hover:text-theme-text transition-colors">About</a>
-            <a href="/#work" className="hover:text-theme-text transition-colors">Work</a>
-            <a href="/#stack" className="hover:text-theme-text transition-colors">Stack</a>
-            <a href="/#experience" className="hover:text-theme-text transition-colors">Experience</a>
-            <a href="/#contact" className="hover:text-theme-text transition-colors">Contact</a>
-            <a href="/resume" className="hover:text-theme-text transition-colors">Resume</a>
-          </div>
+          <nav aria-label="Footer Navigation" className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-theme-secondary">
+            <a href="/#work" className="hover:text-theme-text transition-colors py-1">Work</a>
+            <a href="/#about" className="hover:text-theme-text transition-colors py-1">About</a>
+            <a href="/#experience" className="hover:text-theme-text transition-colors py-1">Experience</a>
+            <a href="/#skills" className="hover:text-theme-text transition-colors py-1">Skills</a>
+            <a href="/#contact" className="hover:text-theme-text transition-colors py-1">Contact</a>
+            <Link href="/resume" className="hover:text-theme-text transition-colors py-1">Resume</Link>
+          </nav>
 
-          {/* Socials */}
-          <div className="flex items-center space-x-4 text-theme-muted">
+          <div className="flex items-center gap-3 text-theme-secondary">
             <a
               href="https://github.com/maniraj989"
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-theme-text transition-colors p-1"
+              className="inline-flex items-center justify-center w-9 h-9 rounded-md hover:text-theme-text hover:bg-theme-surface transition-colors"
               aria-label="GitHub Profile"
             >
               <GitHubIcon className="w-4 h-4" />
@@ -59,27 +55,23 @@ export default function Footer() {
               href="https://www.linkedin.com/in/maniraj-sharmma-221b69355/"
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-theme-text transition-colors p-1"
+              className="inline-flex items-center justify-center w-9 h-9 rounded-md hover:text-theme-text hover:bg-theme-surface transition-colors"
               aria-label="LinkedIn Profile"
             >
               <LinkedInIcon className="w-4 h-4" />
             </a>
             <a
               href="mailto:manirajsharma193@gmail.com"
-              className="hover:text-theme-text transition-colors text-xs font-mono"
-              aria-label="Email"
+              className="text-sm hover:text-theme-text transition-colors px-2 py-1"
             >
               Email
             </a>
           </div>
         </div>
 
-        {/* Bottom */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs font-mono text-theme-muted gap-4">
+        <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between text-xs text-theme-muted gap-2">
           <p>© 2026 Maniraj Sharma. All rights reserved.</p>
-          <p className="text-[11px] text-theme-muted/60">
-            Built with Next.js &amp; TypeScript.
-          </p>
+          <p>Built with Next.js &amp; TypeScript.</p>
         </div>
       </div>
     </footer>

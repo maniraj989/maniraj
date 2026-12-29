@@ -15,6 +15,7 @@ export default {
           surface: "var(--bg-surface)",
           elevated: "var(--bg-surface-elevated)",
           text: "var(--text-main)",
+          secondary: "var(--text-secondary)",
           muted: "var(--text-muted)",
           border: "var(--border-subtle)",
           borderStrong: "var(--border-strong)",
@@ -25,8 +26,9 @@ export default {
         },
       },
       fontFamily: {
-        sans: ["var(--font-sans)", "Space Grotesk", "sans-serif"],
+        sans: ["var(--font-sans)", "Manrope", "-apple-system", "sans-serif"],
         display: ["var(--font-display)", "Instrument Serif", "Georgia", "serif"],
+        mono: ["var(--font-mono)", "JetBrains Mono", "monospace"],
       },
       maxWidth: {
         editorial: "1280px",

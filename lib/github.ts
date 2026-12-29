@@ -33,6 +33,7 @@ export interface GitHubCalendarResponse {
     lastYear?: number;
   };
   contributions: DayContribution[];
+  cached?: boolean;
 }
 
 export function formatContributionsIntoWeeks(contributions: DayContribution[]): WeekContributions[] {
@@ -42,7 +43,7 @@ export function formatContributionsIntoWeeks(contributions: DayContribution[]): 
 
   const weeks: WeekContributions[] = [];
   const chunkSize = 7;
-  
+
   for (let i = 0; i < contributions.length; i += chunkSize) {
     weeks.push({
       days: contributions.slice(i, i + chunkSize),
@@ -58,12 +59,10 @@ export function extractMonthLabels(weeks: WeekContributions[]): MonthLabel[] {
   let lastMonth = -1;
 
   weeks.forEach((week, wIdx) => {
-    // Find the first valid date in this week
     const sampleDay = week.days[0];
     if (sampleDay && sampleDay.date) {
       const d = new Date(sampleDay.date);
       const m = d.getMonth();
-      // Only place label if month changed and it has enough space from the last label (at least 2 columns)
       if (m !== lastMonth) {
         labels.push({
           label: monthNames[m],
@@ -77,7 +76,6 @@ export function extractMonthLabels(weeks: WeekContributions[]): MonthLabel[] {
   return labels;
 }
 
-// Fallback generator if completely offline and data is unavailable
 export function generateContributionGrid(weeks = 52): WeekContributions[] {
   if (fallbackData?.contributions && fallbackData.contributions.length > 0) {
     return formatContributionsIntoWeeks(fallbackData.contributions as DayContribution[]);
@@ -85,7 +83,7 @@ export function generateContributionGrid(weeks = 52): WeekContributions[] {
 
   const result: WeekContributions[] = [];
   const today = new Date();
-  
+
   for (let w = weeks - 1; w >= 0; w--) {
     const days: DayContribution[] = [];
     for (let d = 0; d < 7; d++) {
@@ -107,9 +105,9 @@ export async function fetchGitHubCalendarData(username = "maniraj989"): Promise<
   weeks: WeekContributions[];
   totalContributions: number;
   monthLabels: MonthLabel[];
+  isCached: boolean;
 }> {
   try {
-    // Try our local server API endpoint first (with caching)
     const isClient = typeof window !== "undefined";
     const endpoint = isClient
       ? `/api/github/calendar?username=${encodeURIComponent(username)}`
@@ -124,28 +122,33 @@ export async function fetchGitHubCalendarData(username = "maniraj989"): Promise<
       if (data?.contributions && data.contributions.length > 0) {
         const weeks = formatContributionsIntoWeeks(data.contributions);
         const monthLabels = extractMonthLabels(weeks);
-        const total = data.total?.lastYear ?? data.contributions.reduce((acc, c) => acc + (c.count || 0), 0);
+        const total =
+          data.total?.lastYear ??
+          data.contributions.reduce((acc, c) => acc + (c.count || 0), 0);
         return {
           weeks,
           totalContributions: total,
           monthLabels,
+          isCached: Boolean(data.cached),
         };
       }
     }
   } catch (error) {
-    console.warn("Could not fetch live GitHub calendar from network, loading verified fallback data:", error);
+    console.warn("Could not fetch live GitHub calendar from network, loading cached snapshot:", error);
   }
 
-  // Fallback to verified real snapshot
   const fallback = fallbackData as unknown as GitHubCalendarResponse;
   const weeks = formatContributionsIntoWeeks(fallback.contributions);
   const monthLabels = extractMonthLabels(weeks);
-  const total = fallback.total?.lastYear ?? fallback.contributions.reduce((acc, c) => acc + (c.count || 0), 0);
+  const total =
+    fallback.total?.lastYear ??
+    fallback.contributions.reduce((acc, c) => acc + (c.count || 0), 0);
 
   return {
     weeks,
     totalContributions: total,
     monthLabels,
+    isCached: true,
   };
 }
 
@@ -157,19 +160,19 @@ export async function fetchGitHubUserData(username = "maniraj989"): Promise<GitH
         "User-Agent": "Portfolio-App",
       },
     });
-    
+
     if (!res.ok) {
       console.warn(`GitHub API request failed with status: ${res.status}`);
       return null;
     }
-    
+
     const data = await res.json();
     return {
       username: data.login,
       name: data.name,
       publicRepos: data.public_repos ?? 0,
       followers: data.followers ?? 0,
-      totalContributions: 89, // Replaced dynamically with calendar total in component
+      totalContributions: 0,
       profileUrl: data.html_url || `https://github.com/${username}`,
       avatarUrl: data.avatar_url,
       bio: data.bio,

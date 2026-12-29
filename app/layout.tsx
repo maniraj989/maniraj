@@ -1,10 +1,32 @@
 import type { Metadata, Viewport } from "next";
+import { Instrument_Serif, Manrope, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeContext";
-import ScrollProgress from "@/components/ScrollProgress";
+
+const instrumentSerif = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  variable: "--font-display",
+  display: "swap",
+});
+
+const manrope = Manrope({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-sans",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-mono",
+  display: "swap",
+});
 
 export const viewport: Viewport = {
-  themeColor: "#080A0D",
+  themeColor: "#0C0D10",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -12,15 +34,17 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: {
-    default: "Maniraj Sharma — Full-Stack Developer & Software Engineer",
+    default: "Maniraj Sharma | Full-Stack Developer & Software Engineering Student",
     template: "%s | Maniraj Sharma",
   },
   description:
-    "Maniraj Sharma is a Computer Science Engineering student and full-stack developer with a backend/software engineering focus, building web applications, business systems and digital products.",
+    "Maniraj Sharma is a full-stack developer and Computer Science and Engineering student focused on web applications, backend development, business systems, Java, and software engineering.",
   keywords: [
     "Maniraj Sharma",
-    "manirajsharma",
-    "maniraj sharma",
+    "ManirajSharma",
+    "Mani Raj Sharma",
+    "Maniraj Sharma portfolio",
+    "Maniraj Sharma developer",
     "Full-Stack Developer",
     "Software Engineer",
     "Backend Developer",
@@ -28,7 +52,7 @@ export const metadata: Metadata = {
     "Spring Boot",
     "PostgreSQL",
     "Supabase",
-    "India",
+    "SRM IST",
   ],
   authors: [{ name: "Maniraj Sharma", url: "https://www.manirajsharma.com.np" }],
   creator: "Maniraj Sharma",
@@ -37,9 +61,9 @@ export const metadata: Metadata = {
     canonical: "/",
   },
   openGraph: {
-    title: "Maniraj Sharma — Full-Stack Developer & Software Engineer",
+    title: "Maniraj Sharma | Full-Stack Developer & Software Engineering Student",
     description:
-      "Maniraj Sharma is a Computer Science Engineering student and full-stack developer with a backend/software engineering focus, building web applications, business systems and digital products.",
+      "Maniraj Sharma is a full-stack developer and Computer Science and Engineering student focused on web applications, backend development, business systems, Java, and software engineering.",
     url: "https://www.manirajsharma.com.np",
     siteName: "Maniraj Sharma",
     locale: "en_US",
@@ -47,9 +71,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Maniraj Sharma — Full-Stack Developer & Software Engineer",
+    title: "Maniraj Sharma | Full-Stack Developer & Software Engineering Student",
     description:
-      "Maniraj Sharma is a Computer Science Engineering student and full-stack developer with a backend/software engineering focus, building web applications, business systems and digital products.",
+      "Maniraj Sharma is a full-stack developer and Computer Science and Engineering student focused on web applications, backend development, business systems, Java, and software engineering.",
     creator: "@maniraj989",
   },
 };
@@ -66,10 +90,10 @@ export default function RootLayout({
         "@type": "Person",
         "@id": "https://www.manirajsharma.com.np/#person",
         name: "Maniraj Sharma",
-        alternateName: ["manirajsharma", "maniraj sharma"],
-        jobTitle: "Full-Stack Developer & Software Engineer",
+        alternateName: ["ManirajSharma", "Mani Raj Sharma", "manirajsharma"],
+        jobTitle: "Full-Stack Developer & Software Engineering Student",
         description:
-          "Computer Science Engineering student and full-stack developer with a backend/software engineering focus, building practical web applications, business systems, and digital products.",
+          "Computer Science and Engineering student and full-stack developer focused on web applications, backend development, business systems, Java, and software engineering.",
         url: "https://www.manirajsharma.com.np",
         sameAs: [
           "https://github.com/maniraj989",
@@ -110,7 +134,7 @@ export default function RootLayout({
         "@type": "ProfilePage",
         "@id": "https://www.manirajsharma.com.np/#profilepage",
         url: "https://www.manirajsharma.com.np",
-        name: "Maniraj Sharma — Profile",
+        name: "Maniraj Sharma | Profile",
         mainEntity: {
           "@id": "https://www.manirajsharma.com.np/#person",
         },
@@ -119,18 +143,19 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en" className="dark scroll-smooth">
+    <html
+      lang="en"
+      className={`dark ${instrumentSerif.variable} ${manrope.variable} ${jetbrainsMono.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className="antialiased min-h-screen bg-theme-bg text-theme-text transition-colors duration-300">
-        <ThemeProvider>
-          <ScrollProgress />
-          {children}
-        </ThemeProvider>
+      <body className="antialiased min-h-screen bg-theme-bg text-theme-text font-sans">
+        <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
   );

@@ -18,13 +18,13 @@ export async function GET(request: Request) {
 
     if (!res.ok) {
       console.warn(`Upstream GitHub calendar API status: ${res.status}`);
-      return NextResponse.json(fallbackData);
+      return NextResponse.json({ ...fallbackData, cached: true });
     }
 
     const data = await res.json();
-    return NextResponse.json(data);
+    return NextResponse.json({ ...data, cached: false });
   } catch (error) {
     console.error("Error fetching live GitHub calendar:", error);
-    return NextResponse.json(fallbackData);
+    return NextResponse.json({ ...fallbackData, cached: true });
   }
 }
