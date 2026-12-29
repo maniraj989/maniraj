@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { ArrowUp, ArrowUpRight, Download, Mail } from "lucide-react";
 
 function GitHubIcon({ className }: { className?: string }) {
   return (
@@ -20,58 +23,169 @@ function LinkedInIcon({ className }: { className?: string }) {
   );
 }
 
+const exploreLinks = [
+  { name: "Home", href: "/#hero" },
+  { name: "Projects", href: "/#work" },
+  { name: "About", href: "/#about" },
+  { name: "Experience", href: "/#experience" },
+  { name: "Technical Skills", href: "/#skills" },
+];
+
 export default function Footer() {
+  const scrollToTop = () => {
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({
+      top: 0,
+      behavior: prefersReducedMotion ? "auto" : "smooth",
+    });
+  };
+
   return (
-    <footer className="py-14 bg-theme-alt text-theme-text border-t border-theme-border">
+    <footer className="py-12 md:py-14 bg-theme-alt text-theme-text border-t border-theme-border">
       <div className="max-w-editorial mx-auto px-4 sm:px-8">
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-8 border-b border-theme-border">
-          <Link
-            href="/#hero"
-            className="font-sans font-semibold text-base tracking-tight text-theme-text hover:text-[var(--accent-color)] transition-colors"
-          >
-            Maniraj Sharma
-          </Link>
+        {/* Three-Column Desktop Footer */}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-theme-border">
+          {/* Column 1: Personal Identity */}
+          <div className="md:col-span-6 space-y-4">
+            <Link
+              href="/#hero"
+              className="group inline-flex items-center gap-3 focus:outline-none"
+            >
+              <span
+                className="w-9 h-9 rounded-md bg-theme-surface border border-theme-border group-hover:border-[var(--accent-color)]/60 flex items-center justify-center font-editorial-serif text-base tracking-tight text-theme-text transition-colors duration-200"
+                aria-hidden="true"
+              >
+                MS
+              </span>
+              <span className="font-editorial-serif text-2xl font-normal tracking-tight text-theme-text group-hover:text-[var(--accent-color)] transition-colors duration-200">
+                Maniraj Sharma
+              </span>
+            </Link>
 
-          <nav aria-label="Footer Navigation" className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-theme-secondary">
-            <a href="/#work" className="link-underline hover:text-theme-text transition-colors py-1">Work</a>
-            <a href="/#about" className="link-underline hover:text-theme-text transition-colors py-1">About</a>
-            <a href="/#experience" className="link-underline hover:text-theme-text transition-colors py-1">Experience</a>
-            <a href="/#skills" className="link-underline hover:text-theme-text transition-colors py-1">Skills</a>
-            <a href="/#contact" className="link-underline hover:text-theme-text transition-colors py-1">Contact</a>
-            <Link href="/resume" className="link-underline hover:text-theme-text transition-colors py-1">Resume</Link>
-          </nav>
+            <p className="text-sm text-theme-secondary max-w-sm leading-relaxed">
+              Full-Stack Developer &amp; Software Engineering Student
+            </p>
 
-          <div className="flex items-center gap-2 text-theme-secondary">
-            <a
-              href="https://github.com/maniraj989"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center w-9 h-9 rounded-md bg-theme-surface border border-theme-border hover:text-theme-text hover:border-[var(--accent-color)]/60 hover:-translate-y-0.5 transition-all duration-150"
-              aria-label="GitHub Profile"
-            >
-              <GitHubIcon className="w-4 h-4" />
-            </a>
-            <a
-              href="https://www.linkedin.com/in/maniraj-sharmma-221b69355/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center w-9 h-9 rounded-md bg-theme-surface border border-theme-border hover:text-theme-text hover:border-[var(--accent-color)]/60 hover:-translate-y-0.5 transition-all duration-150"
-              aria-label="LinkedIn Profile"
-            >
-              <LinkedInIcon className="w-4 h-4" />
-            </a>
-            <a
-              href="mailto:manirajsharma193@gmail.com"
-              className="inline-flex items-center justify-center px-3 h-9 rounded-md bg-theme-surface border border-theme-border text-xs font-mono hover:text-theme-text hover:border-[var(--accent-color)]/60 hover:-translate-y-0.5 transition-all duration-150"
-            >
-              Email
-            </a>
+            <div className="inline-flex items-center gap-2 text-xs font-mono text-theme-secondary">
+              <span className="w-2 h-2 rounded-sm bg-emerald-500 shrink-0" aria-hidden="true" />
+              <span>Available for engineering opportunities</span>
+            </div>
+
+            <div className="pt-1 flex items-center gap-2.5 text-theme-secondary">
+              <a
+                href="https://github.com/maniraj989"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center w-9 h-9 rounded-md bg-theme-surface border border-theme-border hover:border-[var(--accent-color)]/60 hover:text-[var(--accent-color)] transition-colors duration-200"
+                aria-label="GitHub Profile"
+              >
+                <GitHubIcon className="w-4 h-4" />
+              </a>
+              <a
+                href="https://www.linkedin.com/in/maniraj-sharmma-221b69355/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center w-9 h-9 rounded-md bg-theme-surface border border-theme-border hover:border-[var(--accent-color)]/60 hover:text-[var(--accent-color)] transition-colors duration-200"
+                aria-label="LinkedIn Profile"
+              >
+                <LinkedInIcon className="w-4 h-4" />
+              </a>
+              <a
+                href="mailto:manirajsharma193@gmail.com"
+                className="inline-flex items-center justify-center w-9 h-9 rounded-md bg-theme-surface border border-theme-border hover:border-[var(--accent-color)]/60 hover:text-[var(--accent-color)] transition-colors duration-200"
+                aria-label="Email Maniraj Sharma"
+              >
+                <Mail className="w-4 h-4" />
+              </a>
+            </div>
+          </div>
+
+          {/* Column 2: Explore */}
+          <div className="md:col-span-3">
+            <h3 className="text-xs font-mono font-semibold tracking-wider uppercase text-theme-muted mb-3.5">
+              Explore
+            </h3>
+            <ul className="space-y-2 text-sm">
+              {exploreLinks.map((link) => (
+                <li key={link.name}>
+                  <a
+                    href={link.href}
+                    className="link-underline inline-block py-0.5 text-theme-secondary hover:text-[var(--accent-color)] transition-colors duration-150"
+                  >
+                    {link.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Column 3: Connect */}
+          <div className="md:col-span-3">
+            <h3 className="text-xs font-mono font-semibold tracking-wider uppercase text-theme-muted mb-3.5">
+              Connect
+            </h3>
+            <ul className="space-y-2 text-sm">
+              <li>
+                <a
+                  href="https://github.com/maniraj989"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group link-underline inline-flex items-center gap-1.5 py-0.5 text-theme-secondary hover:text-[var(--accent-color)] transition-colors duration-150"
+                >
+                  <span>GitHub profile</span>
+                  <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://www.linkedin.com/in/maniraj-sharmma-221b69355/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group link-underline inline-flex items-center gap-1.5 py-0.5 text-theme-secondary hover:text-[var(--accent-color)] transition-colors duration-150"
+                >
+                  <span>LinkedIn profile</span>
+                  <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/#contact"
+                  className="link-underline inline-block py-0.5 text-theme-secondary hover:text-[var(--accent-color)] transition-colors duration-150"
+                >
+                  Contact
+                </a>
+              </li>
+              <li className="pt-1.5">
+                <a
+                  href="/resume/Maniraj-Sharma-Resume.pdf"
+                  download="Maniraj-Sharma-Resume.pdf"
+                  className="inline-flex items-center gap-2 px-3.5 h-9 rounded-md bg-theme-surface border border-theme-border hover:border-[var(--accent-color)]/60 hover:text-[var(--accent-color)] text-xs font-medium text-theme-text transition-colors duration-200"
+                >
+                  <span>Download Resume</span>
+                  <Download className="w-3.5 h-3.5 text-[var(--accent-color)]" />
+                </a>
+              </li>
+            </ul>
           </div>
         </div>
 
-        <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between text-xs font-mono text-theme-muted gap-2">
-          <p>© 2026 Maniraj Sharma. All rights reserved.</p>
-          <p>Built with Next.js &amp; TypeScript.</p>
+        {/* Bottom Footer Bar */}
+        <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-theme-muted">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono">
+            <span>© 2026 Maniraj Sharma. All rights reserved.</span>
+            <span className="hidden sm:inline text-theme-borderStrong">·</span>
+            <span>Built with Next.js &amp; TypeScript.</span>
+          </div>
+
+          <button
+            type="button"
+            onClick={scrollToTop}
+            className="inline-flex items-center gap-1.5 px-3 h-8 rounded-md bg-theme-surface border border-theme-border hover:border-[var(--accent-color)]/60 hover:text-theme-text hover:-translate-y-0.5 text-xs font-mono text-theme-secondary transition-all duration-200"
+            aria-label="Back to top"
+          >
+            <span>Back to top</span>
+            <ArrowUp className="w-3.5 h-3.5" />
+          </button>
         </div>
       </div>
     </footer>
