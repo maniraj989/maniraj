@@ -77,14 +77,4 @@ export const projectsData: Project[] = [
     technologies: ["Next.js", "Responsive Design", "Hospitality UI"],
     liveUrl: "https://vivanta-resort.vercel.app/",
   },
-  {
-    id: "rr-books",
-    title: "R&R Books",
-    category: "Online Bookstore",
-    description:
-      "An online bookstore website designed to provide an accessible digital book browsing and shopping experience.",
-    image: "/images/project-rr-books.jpg",
-    technologies: ["Next.js", "E-Commerce UI", "Catalog Search"],
-    liveUrl: "https://www.randrbooksstore.com.np/",
-  },
 ];
